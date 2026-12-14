@@ -1,0 +1,8 @@
+# CSV → DB 적재 전용 설정 (./gradlew importProducts 로 실행할 때 사용)
+#   웹서버를 띄우지 않고, 적재가 끝나면 프로그램이 바로 종료됨
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  jpa:
+    show-sql: false

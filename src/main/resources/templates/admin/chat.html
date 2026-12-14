@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('실시간 상담')}"></head>
+<body class="admin">
+    <header th:replace="~{fragments/admin :: topbar}"></header>
+
+    <div class="admin-layout">
+        <nav th:replace="~{fragments/admin :: sidebar(${menu})}"></nav>
+
+        <main class="admin-main">
+            <div class="admin-page-head">
+                <h1>실시간 상담</h1>
+                <p>
+                    고객이 쇼핑몰 오른쪽 아래 상담 버튼으로 보낸 메시지에 실시간으로 답변합니다.
+                    <span class="admin-chat-conn" id="admin-chat-conn">연결하는 중...</span>
+                </p>
+            </div>
+
+            <!--/* 접속할 상담 서버 (파이썬 서버를 쓸 때만 값이 있음, chat-connect.js 가 읽음) */-->
+            <div class="admin-chat" id="admin-chat"
+                 th:attr="data-socket-url=${chatSocketUrl}, data-token-url=${chatTokenUrl}">
+                <!-- 왼쪽: 대화방 목록 -->
+                <section class="admin-chat-list" aria-label="상담 목록">
+                    <h2>상담 목록</h2>
+                    <ul id="admin-chat-rooms">
+                        <li class="admin-chat-empty">아직 상담 요청이 없습니다.</li>
+                    </ul>
+                </section>
+
+                <!-- 오른쪽: 대화 -->
+                <section class="admin-chat-room" aria-label="대화">
+                    <header class="admin-chat-room-head" id="admin-chat-room-head">왼쪽에서 상담을 선택하세요</header>
+                    <ol class="admin-chat-log" id="admin-chat-log" aria-live="polite"></ol>
+                    <form class="admin-chat-form" id="admin-chat-form" autocomplete="off">
+                        <label class="sr-only" for="admin-chat-input">답변</label>
+                        <textarea id="admin-chat-input" rows="2" maxlength="500"
+                                  placeholder="답변을 입력하세요 (Enter 보내기, Shift+Enter 줄바꿈)" disabled></textarea>
+                        <button type="submit" class="admin-button" id="admin-chat-send" disabled>보내기</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/story/assets/js/chat-connect.js" th:src="@{/story/assets/js/chat-connect.js}" defer></script>
+    <script src="/story/assets/js/admin-chat.js" th:src="@{/story/assets/js/admin-chat.js}" defer></script>
+</body>
+</html>

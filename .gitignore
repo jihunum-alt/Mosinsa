@@ -1,0 +1,50 @@
+### IntelliJ IDEA ###
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.kotlin
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Gradle ###
+.gradle/
+build/
+
+### 로그 파일 ###
+logs/
+
+### 파이썬 채팅 서버 ###
+chat-server/.env
+chat-server/.venv/
+__pycache__/
+.pytest_cache/
+
+### IntelliJ 개인 설정 ###
+.idea/
+*.iml
+
+### 원본 이미지 (상품용은 src/main/resources/static/images/products 에 있음) ###
+/image/

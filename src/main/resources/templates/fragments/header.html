@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+    공통 헤더 + 카테고리 메뉴
+    사용법: <th:block th:replace="~{fragments/header :: header('#discover')}"></th:block>
+      - discoverHref : '둘러보기' 링크 주소 (포탈에서는 '#discover', 다른 화면에서는 '/portal/portal.do#discover')
+    카테고리 목록(categories)은 GlobalModelAdvice 가 모든 화면에 넣어줌
+    이 조각을 쓰는 화면은 맨 아래에 menu.js 를 불러와야 메뉴가 열림
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="header(discoverHref)">
+    <header class="site-header">
+        <a class="brand" href="/portal/portal.do" th:href="@{/portal/portal.do}" aria-label="Mosinsa 포탈">MOSINSA<span class="brand-dot">.</span></a>
+        <nav aria-label="주요 메뉴">
+            <a href="#discover" th:href="${discoverHref}"
+               th:classappend="${#strings.startsWith(discoverHref, '#')} ? 'smooth-scroll'">둘러보기</a>
+            <!--/* 비로그인 이용 중: 남은 시간 (guest.js 가 1초마다 줄여 줌) */-->
+            <span th:if="${guest != null}" class="header-guest" title="비로그인은 최대 30분까지 이용할 수 있어요">
+                비로그인 · 남은 시간 <b id="guest-remaining" th:text="${guest.endsInSeconds() / 60} + ':' + ${#numbers.formatInteger(guest.endsInSeconds() % 60, 2)}">30:00</b>
+            </span>
+
+            <!--/* 로그인 전 */-->
+            <a th:if="${loginName == null}" href="/login.do" th:href="@{/login.do}">로그인</a>
+
+            <!--/* 로그인 후: 이름 + 로그아웃 (관리자면 관리자 페이지 버튼도). 이 주석 형식은 화면 HTML에 나가지 않음 */-->
+            <th:block th:if="${loginName != null}">
+                <span class="header-user"><b th:text="${loginName}">홍길동</b>님</span>
+                <a href="/logout.do" th:href="@{/logout.do}">로그아웃</a>
+                <a th:if="${isAdmin}" href="/admin/product.do" th:href="@{/admin/product.do}"
+                   class="header-admin-button">관리자 페이지</a>
+            </th:block>
+
+            <button type="button" class="menu-toggle" aria-label="카테고리 메뉴 열기"
+                    aria-controls="category-menu" aria-expanded="false">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 카테고리 메뉴 (햄버거 버튼을 누르면 오른쪽에서 열림) -->
+    <div class="menu-overlay" data-menu-close></div>
+    <aside class="category-menu" id="category-menu" aria-label="카테고리" aria-hidden="true">
+        <div class="category-menu-head">
+            <p class="category-menu-title">CATEGORY</p>
+            <button type="button" class="menu-close" aria-label="카테고리 메뉴 닫기" data-menu-close>
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <ul class="category-list">
+            <li><a href="/product/list.do" th:href="@{/product/list.do}">전체</a></li>
+            <li th:each="c : ${categories}">
+                <a href="/product/list.do?category=SHORT_SLEEVE"
+                   th:href="@{/product/list.do(category=${c.name()})}"
+                   th:text="${c.label}"
+                   th:attr="aria-current=${c == category} ? 'page'">반팔</a>
+            </li>
+        </ul>
+    </aside>
+
+    <!--/* 비로그인 이용 확인 창 (비로그인일 때만, 동작은 guest.js) */-->
+    <th:block th:if="${guest != null}">
+        <div class="guest-modal" id="guest-modal" hidden
+             th:attr="data-prompt-in=${guest.promptInSeconds()}, data-ends-in=${guest.endsInSeconds()}">
+            <div class="guest-modal-box" role="alertdialog" aria-modal="true"
+                 aria-labelledby="guest-modal-title" aria-describedby="guest-modal-desc">
+                <p class="guest-modal-eyebrow">비로그인 이용 중</p>
+                <h2 id="guest-modal-title">계속 이용하시겠습니까?</h2>
+                <p id="guest-modal-desc">
+                    <b id="guest-answer-left">60</b>초 안에 선택하지 않으면 로그인 화면으로 이동해요.<br>
+                    비로그인은 최대 30분까지 이용할 수 있어요. (남은 시간 <span id="guest-modal-remaining">--:--</span>)
+                </p>
+                <div class="guest-modal-buttons">
+                    <button type="button" class="guest-no" id="guest-no">아니요</button>
+                    <button type="button" class="guest-yes" id="guest-yes">예, 계속 쇼핑할게요</button>
+                </div>
+            </div>
+        </div>
+        <!--/* 끝낼 때 쓰는 폼 (POST /guest/end.do → 세션 종료 → 로그인 화면) */-->
+        <form id="guest-end-form" method="post" action="/guest/end.do" th:action="@{/guest/end.do}" hidden>
+            <input type="hidden" name="reason" value="ended">
+        </form>
+        <script src="/story/assets/js/guest.js" th:src="@{/story/assets/js/guest.js}" defer></script>
+    </th:block>
+
+    <!--/* 오른쪽 아래 실시간 상담 버튼 (헤더를 쓰는 모든 화면에 같이 들어감) */-->
+    <th:block th:replace="~{fragments/chat :: widget}"></th:block>
+</th:block>
+</body>
+</html>

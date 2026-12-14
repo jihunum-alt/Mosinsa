@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('상품 재고')}"></head>
+<body class="admin">
+    <header th:replace="~{fragments/admin :: topbar}"></header>
+
+    <div class="admin-layout">
+        <nav th:replace="~{fragments/admin :: sidebar(${menu})}"></nav>
+
+        <main class="admin-main">
+            <div class="admin-page-head">
+                <h1>상품 재고</h1>
+                <p>재고 수량을 확인하고 바로 수정할 수 있습니다. 재고 <b th:text="${lowStockLimit}">5</b>개 이하는 재고 부족으로 표시됩니다.</p>
+            </div>
+
+            <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+
+            <!-- 요약 (누르면 해당 조건으로 필터) -->
+            <div class="admin-stats">
+                <a class="admin-stat" href="/admin/product.do" th:href="@{/admin/product.do}">
+                    <span>전체 상품</span><b th:text="${summary.total}">0</b>
+                </a>
+                <a class="admin-stat is-danger" href="/admin/product.do?stock=OUT" th:href="@{/admin/product.do(stock='OUT')}">
+                    <span>재고 없음</span><b th:text="${summary.outOfStock}">0</b>
+                </a>
+                <a class="admin-stat is-warning" href="/admin/product.do?stock=LOW" th:href="@{/admin/product.do(stock='LOW')}">
+                    <span>재고 부족</span><b th:text="${summary.lowStock}">0</b>
+                </a>
+                <div class="admin-stat">
+                    <span>숨김 상품</span><b th:text="${summary.hidden}">0</b>
+                </div>
+            </div>
+
+            <!-- 검색 -->
+            <form class="admin-filter" method="get" action="/admin/product.do" th:action="@{/admin/product.do}">
+                <label>
+                    <span>카테고리</span>
+                    <select name="category">
+                        <option value="">전체</option>
+                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"
+                                th:selected="${c == selectedCategory}">반팔</option>
+                    </select>
+                </label>
+                <label>
+                    <span>재고</span>
+                    <select name="stock">
+                        <option value="ALL" th:selected="${stock == 'ALL'}">전체</option>
+                        <option value="LOW" th:selected="${stock == 'LOW'}">재고 부족</option>
+                        <option value="OUT" th:selected="${stock == 'OUT'}">재고 없음</option>
+                    </select>
+                </label>
+                <label class="is-grow">
+                    <span>검색</span>
+                    <input type="search" name="q" th:value="${q}" placeholder="상품명 또는 브랜드">
+                </label>
+                <button type="submit" class="admin-button">조회</button>
+            </form>
+
+            <p class="admin-count">조회 결과 <b th:text="${#lists.size(products)}">0</b>건</p>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">번호</th>
+                            <th scope="col">상품</th>
+                            <th scope="col">카테고리</th>
+                            <th scope="col" class="num">판매가</th>
+                            <th scope="col">판매 상태</th>
+                            <th scope="col" class="num">현재 재고</th>
+                            <th scope="col">재고 수정</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${products}">
+                            <td th:text="${p.id}">1</td>
+                            <td class="admin-product-cell">
+                                <a href="/product/detail.do?id=1" th:href="@{/product/detail.do(id=${p.id})}" target="_blank" rel="noopener">
+                                    <img th:if="${p.thumbnailUrl != null}" th:src="@{${p.thumbnailUrl}}" alt="" loading="lazy">
+                                    <span>
+                                        <small th:text="${p.brand}">브랜드</small>
+                                        <b th:text="${p.name}">상품명</b>
+                                    </span>
+                                </a>
+                            </td>
+                            <td th:text="${p.category.label}">반팔</td>
+                            <td class="num" th:text="${#numbers.formatInteger(p.finalPrice, 1, 'COMMA')} + '원'">29,000원</td>
+                            <td th:switch="${p.status.name()}">
+                                <span th:case="'ON_SALE'" class="badge is-success">판매중</span>
+                                <span th:case="'SOLD_OUT'" class="badge is-muted">품절</span>
+                                <span th:case="*" class="badge is-muted">숨김</span>
+                            </td>
+                            <td class="num">
+                                <span class="badge"
+                                      th:classappend="${p.stockQty <= 0} ? 'is-danger' : (${p.stockQty <= lowStockLimit} ? 'is-warning' : 'is-plain')"
+                                      th:text="${#numbers.formatInteger(p.stockQty, 1, 'COMMA')}">10</span>
+                            </td>
+                            <td>
+                                <form class="admin-inline-form" method="post" action="/admin/product/stock.do" th:action="@{/admin/product/stock.do}">
+                                    <input type="hidden" name="id" th:value="${p.id}">
+                                    <input type="hidden" name="category" th:value="${selectedCategory != null ? selectedCategory.name() : ''}">
+                                    <input type="hidden" name="stock" th:value="${stock}">
+                                    <input type="hidden" name="q" th:value="${q}">
+                                    <input type="number" name="stockQty" min="0" th:max="${maxStockQty}" required
+                                           th:value="${p.stockQty}" th:attr="aria-label=${p.name} + ' 재고 수량'">
+                                    <button type="submit" class="admin-button is-small">저장</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(products)}">
+                            <td colspan="7" class="admin-empty">조건에 맞는 상품이 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

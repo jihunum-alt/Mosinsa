@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+    실시간 상담 위젯 (오른쪽 아래 고정 버튼 + 상담 창)
+    공통 헤더(fragments/header.html)가 이 조각을 넣어 주므로 헤더를 쓰는 모든 화면에 보임
+    loginName / isAdmin / chatHoursLabel / chatSocketUrl / chatTokenUrl 은 GlobalModelAdvice 가 넣어 줌
+    (chatSocketUrl, chatTokenUrl 은 파이썬 채팅 서버를 쓸 때만 값이 있음)
+    동작은 /story/assets/js/chat.js
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="widget">
+    <div class="chat-widget" id="chat-widget"
+         th:attr="data-logged-in=${loginName != null}, data-admin=${isAdmin},
+                  data-socket-url=${chatSocketUrl}, data-token-url=${chatTokenUrl}">
+
+        <!-- 고정 버튼: 헤드셋을 쓴 얼굴 -->
+        <button type="button" class="chat-fab" id="chat-fab"
+                aria-label="실시간 상담 열기" aria-controls="chat-panel" aria-expanded="false">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <!-- 얼굴 -->
+                <circle cx="32" cy="34" r="19" fill="#FFD467"/>
+                <circle cx="21.5" cy="39" r="3" fill="#F4A08A" opacity="0.75"/>
+                <circle cx="42.5" cy="39" r="3" fill="#F4A08A" opacity="0.75"/>
+                <circle cx="25.5" cy="31.5" r="2.6" fill="#191817"/>
+                <circle cx="38.5" cy="31.5" r="2.6" fill="#191817"/>
+                <path d="M25 40.5 Q32 46.5 39 40.5" stroke="#191817" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <!-- 헤드밴드 -->
+                <path d="M12.5 35 V31 A19.5 19.5 0 0 1 51.5 31 V35" stroke="#191817" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <!-- 귀 덮개 -->
+                <rect x="7" y="29" width="9.5" height="14" rx="4.5" fill="#191817"/>
+                <rect x="47.5" y="29" width="9.5" height="14" rx="4.5" fill="#191817"/>
+                <!-- 마이크 -->
+                <path d="M52 42 Q51 52 40 52.5" stroke="#191817" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <circle cx="38" cy="52.5" r="3.2" fill="#a65c49"/>
+            </svg>
+            <span class="chat-fab-badge" id="chat-fab-badge" hidden>0</span>
+        </button>
+
+        <!-- 상담 창 -->
+        <section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
+            <header class="chat-panel-head">
+                <div>
+                    <h2 id="chat-title">실시간 상담</h2>
+                    <p class="chat-state" id="chat-state">상담 시간을 확인하고 있어요</p>
+                </div>
+                <button type="button" class="chat-close" id="chat-close" aria-label="상담 창 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <!-- 운영 시간 안내 (항상 보임) -->
+            <div class="chat-notice">
+                <b>실시간 채팅 상담</b>
+                <span><span th:text="${chatHoursLabel}">매일 09:00 ~ 18:00</span> 에 상담원과 바로 대화할 수 있어요.</span>
+            </div>
+
+            <!-- 로그인 안 했을 때 -->
+            <div class="chat-guest" th:if="${loginName == null}">
+                <p>상담은 로그인 후 이용할 수 있어요.<br>주문·배송 내역을 바로 확인해 드릴게요.</p>
+                <a class="chat-login" href="/login.do" th:href="@{/login.do}">로그인하고 상담하기</a>
+            </div>
+
+            <!-- 관리자로 로그인했을 때: 상담원 화면으로 안내 -->
+            <div class="chat-guest" th:if="${loginName != null and isAdmin}">
+                <p>관리자 계정은 상담원 화면에서 고객 상담에 답변할 수 있어요.</p>
+                <a class="chat-login" href="/admin/chat.do" th:href="@{/admin/chat.do}">상담원 화면 열기</a>
+            </div>
+
+            <!-- 고객 대화 -->
+            <th:block th:if="${loginName != null and !isAdmin}">
+                <ol class="chat-log" id="chat-log" aria-live="polite"></ol>
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <label class="sr-only" for="chat-input">상담 메시지</label>
+                    <textarea id="chat-input" rows="1" maxlength="500" placeholder="메시지를 입력하세요" disabled></textarea>
+                    <button type="submit" id="chat-send" aria-label="보내기" disabled>
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </th:block>
+        </section>
+    </div>
+    <script src="/story/assets/js/chat-connect.js" th:src="@{/story/assets/js/chat-connect.js}" defer></script>
+    <script src="/story/assets/js/chat.js" th:src="@{/story/assets/js/chat.js}" defer></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,1545 @@
+/* Mosinsa adjustments for Story by HTML5 UP (CC BY 3.0). */
+body {
+    color: #252323;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing: -0.025em;
+}
+
+.site-header {
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px solid #eee9e5;
+    display: flex;
+    justify-content: space-between;
+    min-height: 4.75rem;
+    padding: 0.8rem 4rem;
+}
+
+.site-header a {
+    border-bottom: 0;
+    text-decoration: none;
+}
+
+.site-header .brand {
+    color: #191817;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.brand-dot {
+    color: #bd7761;
+}
+
+.site-header nav {
+    align-items: center;
+    display: flex;
+    gap: 2rem;
+}
+
+/* 햄버거 메뉴 버튼
+   main.css 의 공통 button 스타일(큰 알약 모양, 테두리, 대문자 등)을 지우고
+   메뉴 글자 높이에 맞춘 작은 아이콘 버튼으로 만듦 */
+.site-header .menu-toggle {
+    align-items: center;
+    background: none;
+    border-radius: 0.4rem;
+    box-shadow: none;
+    color: #191817 !important;
+    display: inline-flex;
+    font-size: 1.15rem;
+    height: 2.25rem;
+    justify-content: center;
+    letter-spacing: 0;
+    line-height: 1;
+    margin-left: -0.75rem;   /* 메뉴와 간격 살짝 줄임 */
+    margin-right: -2.5rem;   /* 헤더 오른쪽 여백(4rem) 안쪽으로 더 붙임 → 화면 끝에서 약 1.5rem */
+    max-width: none;
+    padding: 0;
+    width: 2.25rem;
+}
+
+.site-header .menu-toggle:hover,
+.site-header .menu-toggle:active {
+    background: #f5f1ee;
+    box-shadow: none;
+    color: #a65c49 !important;
+}
+
+.site-header .menu-toggle:focus-visible {
+    outline: 2px solid #a65c49;
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   카테고리 메뉴 (오른쪽에서 밀려 나오는 패널)
+   body 에 is-menu-open 클래스가 붙으면 열림 (menu.js)
+   --------------------------------------------------------------- */
+.menu-overlay {
+    background: rgba(25, 24, 23, 0.4);
+    inset: 0;
+    opacity: 0;
+    position: fixed;
+    transition: opacity 0.25s ease, visibility 0.25s;
+    visibility: hidden;
+    z-index: 10001;
+}
+
+.category-menu {
+    background: #fffdfb;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 85vw;
+    overflow-y: auto;
+    padding: 1.5rem 2rem 2rem;
+    position: fixed;
+    right: 0;
+    top: 0;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, visibility 0.3s;
+    visibility: hidden;
+    width: 20rem;
+    z-index: 10002;
+}
+
+body.is-menu-open {
+    overflow: hidden;                /* 메뉴가 열려 있는 동안 뒤 화면 스크롤 막기 */
+}
+
+body.is-menu-open .menu-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.is-menu-open .category-menu {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.category-menu-head {
+    align-items: center;
+    border-bottom: 1px solid #eee9e5;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding-bottom: 1rem;
+}
+
+.category-menu-title {
+    color: #ae6f5c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    margin: 0;
+}
+
+.category-menu .menu-close {
+    align-items: center;
+    background: none;
+    border-radius: 0.4rem;
+    box-shadow: none;
+    color: #191817 !important;
+    display: inline-flex;
+    font-size: 1.1rem;
+    height: 2.25rem;
+    justify-content: center;
+    letter-spacing: 0;
+    line-height: 1;
+    margin-right: -0.5rem;
+    max-width: none;
+    padding: 0;
+    width: 2.25rem;
+}
+
+.category-menu .menu-close:hover,
+.category-menu .menu-close:active {
+    background: #f5f1ee;
+    box-shadow: none;
+    color: #a65c49 !important;
+}
+
+.category-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.category-list li {
+    padding: 0;
+}
+
+.category-list a {
+    border-bottom: 1px solid #f1ece8;
+    color: #252323;
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.95rem 0.25rem;
+    text-decoration: none;
+    transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+.category-list a:hover,
+.category-list a:focus-visible {
+    color: #a65c49;
+    padding-left: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-overlay,
+    .category-menu,
+    .category-list a {
+        transition: none;
+    }
+}
+
+.site-header nav a {
+    color: #504b49;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.site-header nav a:hover,
+.text-link:hover {
+    color: #a65c49;
+}
+
+/* 로그인한 회원 이름 */
+.site-header .header-user {
+    color: #77706d;
+    font-size: 0.85rem;
+}
+
+.site-header .header-user b {
+    color: #191817;
+    font-weight: 700;
+}
+
+/* 관리자 페이지 버튼 (관리자로 로그인했을 때만 보임) */
+.site-header nav a.header-admin-button {
+    background: #191817;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.95rem;
+    white-space: nowrap;
+}
+
+.site-header nav a.header-admin-button:hover {
+    background: #a65c49;
+    color: #fff;
+}
+
+.banner .content,
+.spotlight .content {
+    background: #fffdfb;
+}
+
+.banner .content {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+}
+
+.banner .content h1 {
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 1.18;
+}
+
+.eyebrow {
+    color: #ae6f5c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    margin-bottom: 1.1rem;
+}
+
+.story-image {
+    background: #8f7774;
+}
+
+.login-panel {
+    border-top: 1px solid #ddd2cc;
+    margin-top: 2.5rem;
+    max-width: 26rem;
+    padding-top: 1.8rem;
+}
+
+.login-panel h2 {
+    font-size: 1.35rem;
+    font-weight: 650;
+    margin-bottom: 1.2rem;
+}
+
+.login-panel form {
+    margin-bottom: 0;
+}
+
+.login-panel .field {
+    margin-bottom: 1rem;
+}
+
+.login-panel label {
+    font-size: 0.82rem;
+    font-weight: 650;
+    margin-bottom: 0.4rem;
+}
+
+.login-panel input {
+    background: #fff;
+}
+
+.login-panel .button {
+    margin-top: 0.4rem;
+    max-width: none;
+    width: 100%;
+}
+
+.login-panel .button:disabled {
+    opacity: 0.55;
+}
+
+.status-note {
+    color: #77706d;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    margin: 0.85rem 0 0.8rem;
+}
+
+.text-link {
+    border-bottom: 1px solid currentColor;
+    color: #252323;
+    font-size: 0.86rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.banner .button:hover,
+.spotlight .button:hover {
+    box-shadow: inset 0 0 0 1px #a65c49;
+    color: #a65c49 !important;
+}
+
+.login-panel input:focus {
+    border-color: #a65c49;
+    box-shadow: 0 0 0 1px #a65c49;
+}
+
+.site-footer {
+    background: #f5f1ee;
+    color: #756c68;
+    font-size: 0.72rem;
+    padding: 1.25rem 4rem;
+    text-align: center;
+}
+
+.site-footer a {
+    color: inherit;
+}
+
+@media (max-width: 736px) {
+    .site-header {
+        min-height: 4rem;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .site-header nav {
+        gap: 1rem;
+    }
+
+    .site-header nav a {
+        font-size: 0.75rem;
+    }
+
+    /* 모바일은 공간이 좁아서 이름은 숨기고 버튼만 남김 */
+    .site-header .header-user {
+        display: none;
+    }
+
+    .site-header nav a.header-admin-button {
+        font-size: 0.7rem;
+        padding: 0.35rem 0.7rem;
+    }
+
+    /* 모바일은 헤더 여백이 1.25rem 이라 조금만 당김 (화면 밖으로 나가지 않게) */
+    .site-header .menu-toggle {
+        margin-right: -0.5rem;
+    }
+
+    .site-footer {
+        padding: 1.25rem;
+    }
+}
+
+/* ---------------------------------------------------------------
+   상품 목록 (product/list.html)
+   --------------------------------------------------------------- */
+.category-list a[aria-current="page"] {
+    color: #a65c49;
+}
+
+.product-page {
+    background: #fffdfb;
+    margin: 0 auto;
+    max-width: 80rem;
+    min-height: 70vh;
+    padding: 3rem 4rem 5rem;
+}
+
+.product-page-head {
+    margin-bottom: 1.75rem;
+}
+
+.product-page-head .eyebrow {
+    margin-bottom: 0.6rem;
+}
+
+.product-page-head h1 {
+    font-size: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 0 0 0.4rem;
+}
+
+.product-count {
+    color: #77706d;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.product-count b {
+    color: #252323;
+}
+
+/* 카테고리 탭 (가로 스크롤 가능) */
+.category-tabs {
+    border-bottom: 1px solid #eee9e5;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    scrollbar-width: none;
+}
+
+.category-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.category-tabs a {
+    border: 1px solid #e3dad4;
+    border-radius: 2rem;
+    color: #504b49;
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.category-tabs a:hover {
+    border-color: #a65c49;
+    color: #a65c49;
+}
+
+.category-tabs a.is-active {
+    background: #191817;
+    border-color: #191817;
+    color: #fff;
+}
+
+/* 상품 카드 그리드 */
+.product-grid {
+    display: grid;
+    gap: 2.25rem 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-card {
+    padding: 0;
+}
+
+.product-thumb {
+    align-items: center;
+    aspect-ratio: 4 / 5;
+    background: #f3eeea;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.85rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.product-thumb img {
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+    width: 100%;
+}
+
+.product-card:hover .product-thumb img {
+    transform: scale(1.04);
+}
+
+.product-thumb-empty {
+    color: #b9aca5;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.sold-out-badge {
+    background: rgba(25, 24, 23, 0.75);
+    bottom: 0.75rem;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    left: 0.75rem;
+    letter-spacing: 0.12em;
+    padding: 0.3rem 0.55rem;
+    position: absolute;
+}
+
+.product-card.is-sold-out .product-thumb img {
+    opacity: 0.55;
+}
+
+.product-info p {
+    margin: 0;
+}
+
+.product-brand {
+    color: #252323;
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem !important;
+}
+
+.product-name {
+    color: #504b49;
+    display: -webkit-box;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin-bottom: 0.45rem !important;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.product-price {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.92rem;
+    gap: 0.35rem;
+}
+
+.product-price b {
+    color: #191817;
+    font-weight: 800;
+}
+
+.discount-rate {
+    color: #d0453a;
+    font-weight: 800;
+}
+
+.product-price del {
+    color: #a9a19d;
+    font-size: 0.78rem;
+}
+
+.product-empty {
+    color: #77706d;
+    padding: 5rem 0;
+    text-align: center;
+}
+
+@media (max-width: 1080px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 736px) {
+    .product-page {
+        padding: 2rem 1rem 3rem;
+    }
+
+    .product-page-head h1 {
+        font-size: 1.5rem;
+    }
+
+    .product-grid {
+        gap: 1.75rem 0.75rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------------------------------------------------------------
+   상품 카드 링크 (목록, 상세 하단 공통)
+   --------------------------------------------------------------- */
+.product-link {
+    border-bottom: 0;
+    color: inherit;
+    display: block;
+    text-decoration: none;
+}
+
+.product-link:focus-visible {
+    outline: 2px solid #a65c49;
+    outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------
+   상품 상세 (product/detail.html)
+   --------------------------------------------------------------- */
+.breadcrumb {
+    align-items: center;
+    color: #a9a19d;
+    display: flex;
+    font-size: 0.8rem;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.breadcrumb a {
+    border-bottom: 0;
+    color: #77706d;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: #a65c49;
+}
+
+.detail-top {
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    margin-bottom: 3.5rem;
+}
+
+.detail-image {
+    align-items: center;
+    aspect-ratio: 4 / 5;
+    background: #f3eeea;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.detail-image img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.detail-image.is-sold-out img {
+    opacity: 0.55;
+}
+
+.detail-info {
+    align-self: start;
+    position: sticky;
+    top: 1.5rem;
+}
+
+.detail-brand {
+    color: #252323;
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin: 0 0 0.4rem;
+}
+
+.detail-name {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.35;
+    margin: 0 0 1.25rem;
+}
+
+.detail-price {
+    border-bottom: 1px solid #eee9e5;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.detail-price del {
+    color: #a9a19d;
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+}
+
+.detail-price p {
+    align-items: baseline;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.detail-price .discount-rate {
+    font-size: 1.35rem;
+}
+
+.detail-price b {
+    color: #191817;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.detail-meta {
+    margin: 0 0 1.5rem;
+}
+
+.detail-meta div {
+    display: flex;
+    font-size: 0.82rem;
+    gap: 1rem;
+    margin-bottom: 0.45rem;
+}
+
+.detail-meta dt {
+    color: #77706d;
+    flex: 0 0 2.5rem;
+    font-weight: 600;
+}
+
+.detail-meta dd {
+    color: #252323;
+    margin: 0;
+}
+
+/* 사이즈 선택 */
+.size-options {
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+}
+
+.size-options legend {
+    color: #252323;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    padding: 0;
+}
+
+.size-options label {
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+.size-options input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.size-options span {
+    border: 1px solid #e3dad4;
+    border-radius: 0.4rem;
+    color: #252323;
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-width: 3.25rem;
+    padding: 0.6rem 0.9rem;
+    text-align: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.size-options label:hover span {
+    border-color: #a65c49;
+}
+
+.size-options input:checked + span {
+    background: #191817;
+    border-color: #191817;
+    color: #fff;
+}
+
+.size-options input:focus-visible + span {
+    outline: 2px solid #a65c49;
+    outline-offset: 2px;
+}
+
+.size-options:disabled span {
+    color: #b9aca5;
+    cursor: not-allowed;
+}
+
+/* 수량 */
+.qty-row {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.qty-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.qty-control {
+    border: 1px solid #e3dad4;
+    border-radius: 0.4rem;
+    display: flex;
+    overflow: hidden;
+}
+
+.qty-control .qty-btn {
+    background: #fff;
+    border-radius: 0;
+    box-shadow: none;
+    color: #252323 !important;
+    font-size: 1rem;
+    height: 2.4rem;
+    letter-spacing: 0;
+    line-height: 2.4rem;
+    max-width: none;
+    padding: 0;
+    width: 2.4rem;
+}
+
+.qty-control .qty-btn:hover {
+    background: #f5f1ee;
+    box-shadow: none;
+    color: #a65c49 !important;
+}
+
+.qty-control input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    border: 0;
+    border-left: 1px solid #e3dad4;
+    border-radius: 0;
+    border-right: 1px solid #e3dad4;
+    height: 2.4rem;
+    padding: 0;
+    text-align: center;
+    width: 3rem;
+}
+
+.qty-control input::-webkit-inner-spin-button,
+.qty-control input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.total-row {
+    align-items: baseline;
+    border-top: 1px solid #eee9e5;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.5rem;
+    padding-top: 1rem;
+}
+
+.total-row span {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.total-row b {
+    color: #191817;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.buy-message {
+    color: #504b49;
+    font-size: 0.82rem;
+    margin: 0 0 0.75rem;
+    min-height: 1.25rem;
+}
+
+.buy-message.is-error {
+    color: #d0453a;
+}
+
+.buy-buttons {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+.buy-buttons .button {
+    max-width: none;
+    width: 100%;
+}
+
+.buy-buttons .button:only-child {
+    grid-column: 1 / -1;
+}
+
+/* 하단 탭 + 섹션 */
+.detail-tabs {
+    background: #fffdfb;
+    border-bottom: 1px solid #eee9e5;
+    border-top: 1px solid #eee9e5;
+    display: flex;
+    margin-bottom: 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.detail-tabs a {
+    border-bottom: 2px solid transparent;
+    color: #504b49;
+    flex: 1;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.detail-tabs a:hover {
+    border-bottom-color: #191817;
+    color: #191817;
+}
+
+.detail-section {
+    padding: 2.5rem 0;
+    scroll-margin-top: 3.5rem;
+}
+
+.detail-section + .detail-section {
+    border-top: 1px solid #f1ece8;
+}
+
+.detail-section h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 1.25rem;
+}
+
+.detail-section h2 small {
+    color: #a9a19d;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.detail-desc {
+    color: #3a3634;
+    font-size: 0.92rem;
+    line-height: 1.85;
+    margin: 0;
+    max-width: 46rem;
+    white-space: pre-line;           /* DB 에 저장된 줄바꿈을 그대로 보여줌 */
+}
+
+.detail-desc.is-empty {
+    color: #a9a19d;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.size-table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 0;
+    min-width: 28rem;
+    width: 100%;
+}
+
+.size-table th,
+.size-table td {
+    border-bottom: 1px solid #eee9e5;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+}
+
+.size-table thead th {
+    background: #f5f1ee;
+    color: #504b49;
+    font-weight: 700;
+}
+
+.size-table tbody th {
+    font-weight: 800;
+}
+
+.detail-note {
+    color: #a9a19d;
+    font-size: 0.78rem;
+    margin: 0.75rem 0 0;
+}
+
+.policy-list {
+    margin: 0;
+}
+
+.policy-list div {
+    border-bottom: 1px solid #f1ece8;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    padding: 0.9rem 0;
+}
+
+.policy-list dt {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.policy-list dd {
+    color: #504b49;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .detail-top {
+        gap: 1.75rem;
+        grid-template-columns: 1fr;
+    }
+
+    .detail-info {
+        position: static;
+    }
+}
+
+@media (max-width: 736px) {
+    .detail-name {
+        font-size: 1.25rem;
+    }
+
+    .detail-tabs a {
+        font-size: 0.78rem;
+    }
+
+    .policy-list div {
+        gap: 0.3rem;
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------------------------------------------------------
+   실시간 상담 위젯 (fragments/chat.html, js/chat.js)
+   오른쪽 아래에 고정: 스크롤해도 같은 자리에 보임
+   main.css 의 button / textarea / ol 기본 스타일을 이 안에서만 다시 정리함
+   --------------------------------------------------------------- */
+.sr-only {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.chat-widget {
+    bottom: 1.5rem;
+    position: fixed;
+    right: 1.5rem;
+    z-index: 900;   /* 카테고리 메뉴(열렸을 때)보다는 아래 */
+}
+
+.chat-widget button {
+    box-shadow: none;
+    height: auto;
+    letter-spacing: 0;
+    line-height: 1;
+    max-width: none;
+    padding: 0;
+    text-transform: none;
+}
+
+/* 고정 버튼 */
+.chat-widget .chat-fab {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #eee9e5;
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(25, 24, 23, 0.18);
+    cursor: pointer;
+    display: flex;
+    height: 4rem;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 4rem;
+}
+
+.chat-widget .chat-fab svg {
+    height: 3.1rem;
+    width: 3.1rem;
+}
+
+.chat-widget .chat-fab:hover {
+    box-shadow: 0 10px 28px rgba(166, 92, 73, 0.3);
+    transform: translateY(-2px) rotate(-6deg);
+}
+
+.chat-widget .chat-fab:focus-visible {
+    outline: 3px solid #a65c49;
+    outline-offset: 3px;
+}
+
+.chat-fab-badge {
+    background: #d9402b;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 1.35rem;
+    padding: 0.2rem 0.3rem;
+    position: absolute;
+    right: -0.2rem;
+    text-align: center;
+    top: -0.2rem;
+}
+
+/* 상담 창 */
+.chat-panel {
+    background: #fff;
+    border: 1px solid #eee9e5;
+    border-radius: 1rem;
+    bottom: 5rem;
+    box-shadow: 0 18px 48px rgba(25, 24, 23, 0.22);
+    display: flex;
+    flex-direction: column;
+    max-height: min(36rem, calc(100vh - 8rem));
+    overflow: hidden;
+    position: absolute;
+    right: 0;
+    width: 22rem;
+}
+
+.chat-panel[hidden] {
+    display: none;
+}
+
+.chat-panel-head {
+    align-items: flex-start;
+    background: #191817;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 1.1rem 0.9rem;
+}
+
+.chat-panel-head h2 {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.2rem;
+}
+
+.chat-state {
+    color: #b9b1ad;
+    font-size: 0.75rem;
+    margin: 0;
+}
+
+.chat-state.is-online {
+    color: #8fd9a8;
+}
+
+.chat-widget .chat-close {
+    background: none;
+    border: 0;
+    color: #d8d2ce !important;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.2rem;
+}
+
+.chat-widget .chat-close:hover {
+    color: #fff !important;
+}
+
+.chat-notice {
+    background: #f6ebe7;
+    color: #5c4038;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.78rem;
+    gap: 0.15rem;
+    line-height: 1.5;
+    padding: 0.75rem 1.1rem;
+}
+
+.chat-notice b {
+    color: #a65c49;
+}
+
+.chat-guest {
+    padding: 1.5rem 1.1rem;
+    text-align: center;
+}
+
+.chat-guest p {
+    color: #504b49;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 0 0 1rem;
+}
+
+.chat-login {
+    background: #191817;
+    border: 0;
+    border-radius: 999px;
+    color: #fff !important;
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.6rem 1.2rem;
+    text-decoration: none;
+}
+
+.chat-login:hover {
+    background: #a65c49;
+}
+
+/* 대화 내용 */
+.chat-log {
+    background: #faf8f7;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    min-height: 14rem;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.chat-msg {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+}
+
+.chat-msg.is-me {
+    flex-direction: row-reverse;
+}
+
+.chat-msg-name {
+    color: #8a827e;
+    font-size: 0.7rem;
+    width: 100%;
+}
+
+.chat-bubble {
+    background: #fff;
+    border: 1px solid #eee9e5;
+    border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+    color: #252323;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 75%;
+    padding: 0.5rem 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.chat-msg.is-me .chat-bubble {
+    background: #191817;
+    border-color: #191817;
+    border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
+    color: #fff;
+}
+
+.chat-msg time {
+    color: #a9a19d;
+    font-size: 0.65rem;
+}
+
+.chat-msg.is-system {
+    color: #8a827e;
+    display: block;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/* 입력 */
+.chat-form {
+    align-items: flex-end;
+    border-top: 1px solid #eee9e5;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.7rem;
+}
+
+.chat-widget .chat-form textarea {
+    background: #fff;
+    border: 1px solid #ddd2cc;
+    border-radius: 0.7rem;
+    color: #252323;
+    flex: 1;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    max-height: 6rem;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.7rem;
+    resize: none;
+}
+
+.chat-widget .chat-form textarea:focus {
+    border-color: #a65c49;
+    box-shadow: 0 0 0 1px #a65c49;
+}
+
+.chat-widget .chat-form textarea:disabled {
+    background: #f3f0ee;
+}
+
+.chat-widget .chat-form button {
+    background: #191817;
+    border: 0;
+    border-radius: 50%;
+    color: #fff !important;
+    cursor: pointer;
+    flex: 0 0 2.5rem;
+    font-size: 0.9rem;
+    height: 2.5rem;
+    width: 2.5rem;
+}
+
+.chat-widget .chat-form button:hover:not(:disabled) {
+    background: #a65c49;
+}
+
+.chat-widget .chat-form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+
+/* 모바일: 창을 화면 너비에 맞춤 */
+@media (max-width: 480px) {
+    .chat-widget {
+        bottom: 1rem;
+        right: 1rem;
+    }
+
+    .chat-panel {
+        bottom: 4.75rem;
+        max-height: calc(100vh - 7rem);
+        width: calc(100vw - 2rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-widget .chat-fab {
+        transition: none;
+    }
+}
+
+/* ---------------------------------------------------------------
+   비로그인(게스트) 이용
+   - 로그인 화면의 "비로그인으로 쇼핑하기" 버튼 (login.html)
+   - 헤더의 남은 시간, 10분마다 뜨는 확인 창 (fragments/header.html, js/guest.js)
+   --------------------------------------------------------------- */
+.guest-entry {
+    margin-top: 1.4rem;
+}
+
+.guest-entry-or {
+    align-items: center;
+    color: #a9a19d;
+    display: flex;
+    font-size: 0.75rem;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.guest-entry-or::before,
+.guest-entry-or::after {
+    border-top: 1px solid #e6dfda;
+    content: "";
+    flex: 1;
+}
+
+.guest-entry form {
+    margin: 0;
+}
+
+.login-panel .guest-button {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d9d0ca;
+    color: #252323 !important;
+    margin-top: 0;
+}
+
+.login-panel .guest-button:hover {
+    box-shadow: inset 0 0 0 1px #a65c49;
+    color: #a65c49 !important;
+}
+
+.guest-entry-note {
+    color: #8a827e;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    margin: 0.6rem 0 0;
+}
+
+.guest-notice {
+    background: #f6ebe7;
+    border-radius: 0.5rem;
+    color: #8a4a3a;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.55;
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+}
+
+/* 헤더: 비로그인 · 남은 시간 */
+.site-header .header-guest {
+    background: #f6ebe7;
+    border-radius: 999px;
+    color: #8a4a3a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    white-space: nowrap;
+}
+
+.site-header .header-guest b {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 확인 창 */
+.guest-modal {
+    align-items: center;
+    background: rgba(25, 24, 23, 0.55);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: 1.25rem;
+    position: fixed;
+    z-index: 20000;   /* 카테고리 메뉴, 상담 버튼보다 위 */
+}
+
+.guest-modal[hidden] {
+    display: none;
+}
+
+body.is-guest-modal-open {
+    overflow: hidden;   /* 창이 떠 있는 동안 뒤 화면 스크롤 막기 */
+}
+
+.guest-modal-box {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 24px 60px rgba(25, 24, 23, 0.3);
+    max-width: 24rem;
+    padding: 1.75rem 1.6rem 1.4rem;
+    width: 100%;
+}
+
+.guest-modal-eyebrow {
+    color: #ae6f5c;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin: 0 0 0.5rem;
+}
+
+.guest-modal-box h2 {
+    color: #191817;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.6rem;
+}
+
+.guest-modal-box p {
+    color: #6b6461;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    margin: 0 0 1.3rem;
+}
+
+.guest-modal-box p b {
+    color: #d9402b;
+    font-variant-numeric: tabular-nums;
+}
+
+.guest-modal-buttons {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.guest-modal-buttons button {
+    border: 0;
+    border-radius: 0.6rem;
+    box-shadow: none;
+    cursor: pointer;
+    flex: 1;
+    font-size: 0.85rem;
+    font-weight: 700;
+    height: 2.9rem;
+    letter-spacing: 0;
+    line-height: 1;
+    max-width: none;
+    padding: 0 0.8rem;
+    text-transform: none;
+}
+
+.guest-modal-buttons .guest-no {
+    background: #f3f0ee;
+    color: #504b49 !important;
+    flex: 0 0 6rem;
+}
+
+.guest-modal-buttons .guest-no:hover {
+    background: #e9e4e0;
+}
+
+.guest-modal-buttons .guest-yes {
+    background: #191817;
+    color: #fff !important;
+}
+
+.guest-modal-buttons .guest-yes:hover {
+    background: #a65c49;
+}
+
+.guest-modal-buttons button:focus-visible {
+    outline: 3px solid #a65c49;
+    outline-offset: 2px;
+}
+
+@media (max-width: 736px) {
+    .site-header .header-guest {
+        font-size: 0.68rem;
+        padding: 0.25rem 0.55rem;
+    }
+}

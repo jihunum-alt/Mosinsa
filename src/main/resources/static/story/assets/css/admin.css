@@ -1,0 +1,865 @@
+/* ---------------------------------------------------------------
+   Mosinsa 관리자 페이지 (templates/admin/*.html)
+   쇼핑몰 화면(main.css)과 따로 씀: 표/폼 위주라 Story 템플릿 스타일이 필요 없음
+   색은 mosinsa.css 와 같은 톤 (#191817 검정, #a65c49 포인트)
+   --------------------------------------------------------------- */
+:root {
+    --ink: #191817;
+    --text: #3d3937;
+    --muted: #8a827e;
+    --line: #e9e4e0;
+    --bg: #f6f4f2;
+    --panel: #fff;
+    --accent: #a65c49;
+    --accent-soft: #f6ebe7;
+    --success: #2f7d54;
+    --success-soft: #e6f3ec;
+    --warning: #9a6a00;
+    --warning-soft: #fbf1dc;
+    --danger: #b3392f;
+    --danger-soft: #fbe9e7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.admin {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+/* ===== 상단 막대 ===== */
+.admin-topbar {
+    align-items: center;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    height: 3.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.admin-brand {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-brand span {
+    color: #d99580;
+}
+
+.admin-brand small {
+    background: var(--accent);
+    border-radius: 4px;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    margin-left: 0.35rem;
+    padding: 0.15rem 0.4rem;
+    vertical-align: 2px;
+}
+
+.admin-topbar-links {
+    align-items: center;
+    display: flex;
+    font-size: 0.85rem;
+    gap: 1.25rem;
+}
+
+.admin-topbar-links a {
+    color: #d8d2ce;
+    text-decoration: none;
+}
+
+.admin-topbar-links a:hover {
+    color: #fff;
+}
+
+.admin-user {
+    color: #a9a19d;
+}
+
+.admin-user b {
+    color: #fff;
+}
+
+/* ===== 왼쪽 메뉴 + 본문 ===== */
+.admin-layout {
+    display: flex;
+    min-height: calc(100vh - 3.5rem);
+}
+
+.admin-sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex: 0 0 13rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1.5rem 0.75rem;
+}
+
+.admin-sidebar-title {
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    margin: 0 0 0.6rem 0.75rem;
+}
+
+.admin-sidebar a {
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 600;
+    padding: 0.65rem 0.75rem;
+    text-decoration: none;
+}
+
+.admin-sidebar a:hover {
+    background: var(--bg);
+}
+
+.admin-sidebar a.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;   /* 표가 넓어도 화면 밖으로 안 밀리게 */
+    padding: 2rem 2.25rem 3rem;
+}
+
+.admin-page-head h1 {
+    color: var(--ink);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
+
+.admin-page-head p {
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+}
+
+/* ===== 메시지 ===== */
+.admin-flash {
+    border-radius: 8px;
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem;
+}
+
+.admin-flash.is-success {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.admin-flash.is-error {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* ===== 요약 카드 ===== */
+.admin-stats {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    margin-bottom: 1.5rem;
+}
+
+.admin-stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.15rem;
+    text-decoration: none;
+}
+
+a.admin-stat:hover {
+    border-color: var(--accent);
+}
+
+.admin-stat span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.admin-stat b {
+    color: var(--ink);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.admin-stat.is-accent b { color: var(--accent); }
+.admin-stat.is-warning b { color: var(--warning); }
+.admin-stat.is-danger b { color: var(--danger); }
+
+/* ===== 검색 폼 ===== */
+.admin-filter {
+    align-items: flex-end;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.15rem;
+}
+
+.admin-filter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.admin-filter label.is-grow {
+    flex: 1;
+    min-width: 12rem;
+}
+
+.admin-filter label span {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.admin-filter select,
+.admin-filter input,
+.admin-inline-form input {
+    background: #fff;
+    border: 1px solid #d9d2cd;
+    border-radius: 6px;
+    color: var(--ink);
+    font: inherit;
+    height: 2.3rem;
+    padding: 0 0.65rem;
+}
+
+.admin-filter select:focus,
+.admin-filter input:focus,
+.admin-inline-form input:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent-soft);
+}
+
+/* ===== 버튼 ===== */
+.admin-button {
+    background: var(--ink);
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    height: 2.3rem;
+    padding: 0 1.1rem;
+    white-space: nowrap;
+}
+
+.admin-button:hover {
+    background: var(--accent);
+}
+
+.admin-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.admin-button.is-small {
+    font-size: 0.8rem;
+    height: 2rem;
+    padding: 0 0.8rem;
+}
+
+/* ===== 상태 탭 ===== */
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.admin-tabs a {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    text-decoration: none;
+}
+
+.admin-tabs a:hover {
+    border-color: var(--accent);
+}
+
+.admin-tabs a.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}
+
+.admin-count {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin: 0 0 0.5rem;
+}
+
+.admin-count b {
+    color: var(--ink);
+}
+
+/* ===== 표 ===== */
+.admin-table-wrap {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow-x: auto;   /* 좁은 화면에서는 표만 가로 스크롤 */
+}
+
+.admin-table {
+    border-collapse: collapse;
+    min-width: 60rem;
+    width: 100%;
+}
+
+.admin-table th,
+.admin-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 0.9rem;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background: #faf8f7;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tbody tr:hover td {
+    background: #fcfbfa;
+}
+
+.admin-table .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.admin-table small {
+    display: block;
+}
+
+.admin-empty {
+    color: var(--muted);
+    padding: 2.5rem 1rem !important;
+    text-align: center !important;
+}
+
+.nowrap { white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; white-space: nowrap; }
+.muted { color: var(--muted); }
+.text-danger { color: var(--danger); }
+
+/* 상품 칸 (작은 사진 + 브랜드 + 이름) */
+.admin-product-cell a {
+    align-items: center;
+    display: flex;
+    gap: 0.7rem;
+    text-decoration: none;
+}
+
+.admin-product-cell img {
+    border-radius: 6px;
+    flex: 0 0 2.6rem;
+    height: 2.6rem;
+    object-fit: cover;
+    width: 2.6rem;
+}
+
+.admin-product-cell small {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.admin-product-cell a:hover b {
+    color: var(--accent);
+}
+
+/* 재고 수정 (숫자 칸 + 저장) */
+.admin-inline-form {
+    align-items: center;
+    display: flex;
+    gap: 0.4rem;
+}
+
+.admin-inline-form input {
+    height: 2rem;
+    width: 5.5rem;
+}
+
+/* 브라우저 정보는 길어서 한 줄로 자름 (마우스를 올리면 전체가 보임) */
+.admin-ua {
+    color: var(--muted);
+    font-size: 0.78rem;
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-title-link {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-title-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* ===== 배지 ===== */
+.badge {
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    white-space: nowrap;
+}
+
+.badge.is-success { background: var(--success-soft); color: var(--success); }
+.badge.is-warning { background: var(--warning-soft); color: var(--warning); }
+.badge.is-danger { background: var(--danger-soft); color: var(--danger); }
+.badge.is-muted { background: #efecea; color: var(--muted); }
+.badge.is-plain { background: #f3f0ee; color: var(--text); }
+
+/* ===== 패널 (잠긴 계정, 문의 상세) ===== */
+.admin-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.4rem;
+}
+
+.admin-panel h2 {
+    color: var(--ink);
+    font-size: 1rem;
+    margin: 0 0 0.25rem;
+}
+
+.admin-panel-desc {
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+}
+
+.admin-locked-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-locked-list li {
+    align-items: center;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+}
+
+.admin-locked-list small {
+    margin-left: 0.4rem;
+}
+
+.admin-locked-list form {
+    margin: 0;
+}
+
+/* 문의 상세 */
+.admin-back {
+    color: var(--muted);
+    display: inline-block;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-decoration: none;
+}
+
+.admin-back:hover {
+    color: var(--accent);
+}
+
+.admin-inquiry {
+    max-width: 52rem;
+}
+
+.admin-inquiry-head p {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0 0 0.5rem;
+}
+
+.admin-inquiry-head h1 {
+    color: var(--ink);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+}
+
+.admin-meta {
+    border-bottom: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 0;
+}
+
+.admin-meta div {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.admin-meta dt {
+    color: var(--muted);
+    flex: 0 0 4.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.admin-meta dd {
+    margin: 0;
+}
+
+.admin-inquiry-body {
+    margin-bottom: 1.25rem;
+}
+
+.admin-inquiry-body h2 small {
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-left: 0.4rem;
+}
+
+.admin-inquiry-body.is-answer {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+}
+
+/* 줄바꿈을 그대로 보여줌 */
+.admin-pre {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+}
+
+/* ===== 좁은 화면: 왼쪽 메뉴를 위쪽 가로 메뉴로 ===== */
+@media (max-width: 900px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        border-bottom: 1px solid var(--line);
+        border-right: 0;
+        flex: none;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.6rem 1rem;
+    }
+
+    .admin-sidebar-title {
+        display: none;
+    }
+
+    .admin-sidebar a {
+        white-space: nowrap;
+    }
+
+    .admin-main {
+        padding: 1.5rem 1rem 2.5rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .admin-topbar {
+        padding: 0 1rem;
+    }
+
+    .admin-user {
+        display: none;
+    }
+
+    .admin-topbar-links {
+        gap: 0.9rem;
+        font-size: 0.78rem;
+    }
+}
+
+/* ===== 실시간 상담 (admin/chat.html) ===== */
+.sr-only {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.admin-chat-conn {
+    color: var(--muted);
+    font-weight: 700;
+    margin-left: 0.5rem;
+}
+
+.admin-chat-conn.is-online { color: var(--success); }
+.admin-chat-conn.is-offline { color: var(--danger); }
+
+.admin-chat {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 18rem 1fr;
+    height: calc(100vh - 13rem);
+    min-height: 26rem;
+}
+
+.admin-chat-list,
+.admin-chat-room {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.admin-chat-list h2 {
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.9rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+}
+
+.admin-chat-list ul {
+    flex: 1;
+    list-style: none;
+    margin: 0;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.admin-chat-empty {
+    color: var(--muted);
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.admin-chat-room-btn {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    display: block;
+    font: inherit;
+    padding: 0.8rem 1rem;
+    position: relative;
+    text-align: left;
+    width: 100%;
+}
+
+.admin-chat-room-btn:hover { background: var(--bg); }
+.admin-chat-room-btn.is-active { background: var(--accent-soft); }
+
+.admin-chat-room-top {
+    align-items: center;
+    display: flex;
+    gap: 0.4rem;
+}
+
+.admin-chat-room-top small {
+    color: var(--muted);
+}
+
+.admin-chat-room-top time {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-left: auto;
+}
+
+.admin-chat-dot {
+    background: #cfc8c4;
+    border-radius: 50%;
+    display: inline-block;
+    height: 0.5rem;
+    width: 0.5rem;
+}
+
+.admin-chat-dot.is-online { background: var(--success); }
+
+.admin-chat-preview {
+    color: var(--muted);
+    display: block;
+    font-size: 0.82rem;
+    margin-top: 0.25rem;
+    overflow: hidden;
+    padding-right: 2rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-chat-unread {
+    background: var(--danger);
+    border-radius: 999px;
+    bottom: 0.8rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 1.3rem;
+    padding: 0.15rem 0.35rem;
+    position: absolute;
+    right: 1rem;
+    text-align: center;
+}
+
+.admin-chat-room-head {
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0.85rem 1.1rem;
+}
+
+.admin-chat-log {
+    background: #faf8f7;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.7rem;
+    list-style: none;
+    margin: 0;
+    overflow-y: auto;
+    padding: 1rem 1.1rem;
+}
+
+.admin-chat-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: 70%;
+}
+
+.admin-chat-msg.is-me {
+    align-items: flex-end;
+    align-self: flex-end;
+}
+
+.admin-chat-msg-name {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.admin-chat-msg p {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px 12px 12px 4px;
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.admin-chat-msg.is-me p {
+    background: var(--ink);
+    border-color: var(--ink);
+    border-radius: 12px 12px 4px 12px;
+    color: #fff;
+}
+
+.admin-chat-msg.is-system {
+    align-self: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    max-width: none;
+}
+
+.admin-chat-form {
+    align-items: flex-end;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.8rem;
+}
+
+.admin-chat-form textarea {
+    border: 1px solid #d9d2cd;
+    border-radius: 8px;
+    flex: 1;
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    resize: none;
+}
+
+.admin-chat-form textarea:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent-soft);
+}
+
+.admin-chat-form textarea:disabled {
+    background: var(--bg);
+}
+
+.admin-chat-form .admin-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+@media (max-width: 900px) {
+    .admin-chat {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .admin-chat-list ul {
+        max-height: 14rem;
+    }
+
+    .admin-chat-room {
+        height: 28rem;
+    }
+}

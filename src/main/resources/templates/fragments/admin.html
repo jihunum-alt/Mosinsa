@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+    관리자 페이지 공통 조각
+      head(title)   : <head> 전체 (admin.css 포함)
+      topbar        : 맨 위 검은 막대 (쇼핑몰로 / 이름 / 로그아웃)
+      sidebar(menu) : 왼쪽 메뉴. menu 값과 같은 메뉴가 강조됨 (product / payment / login / inquiry / chat)
+      flash         : 저장 성공/실패 메시지 (RedirectAttributes 의 message, error)
+    loginName 은 GlobalModelAdvice 가 모든 화면에 넣어줌
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Mosinsa 관리자'">관리자 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/admin.css" th:href="@{/story/assets/css/admin.css}">
+</head>
+<body>
+
+<header class="admin-topbar" th:fragment="topbar">
+    <a class="admin-brand" href="/admin/product.do" th:href="@{/admin/product.do}">MOSINSA<span>.</span> <small>ADMIN</small></a>
+    <nav class="admin-topbar-links" aria-label="관리자 계정">
+        <a href="/portal/portal.do" th:href="@{/portal/portal.do}">쇼핑몰로 가기</a>
+        <span class="admin-user" th:if="${loginName != null}"><b th:text="${loginName}">관리자</b>님</span>
+        <a href="/logout.do" th:href="@{/logout.do}">로그아웃</a>
+    </nav>
+</header>
+
+<nav class="admin-sidebar" th:fragment="sidebar(menu)" aria-label="관리자 메뉴">
+    <p class="admin-sidebar-title">MENU</p>
+    <a href="/admin/product.do" th:href="@{/admin/product.do}"
+       th:classappend="${menu == 'product'} ? 'is-active'" th:attr="aria-current=${menu == 'product'} ? 'page'">상품 재고</a>
+    <a href="/admin/payment.do" th:href="@{/admin/payment.do}"
+       th:classappend="${menu == 'payment'} ? 'is-active'" th:attr="aria-current=${menu == 'payment'} ? 'page'">결제 내역</a>
+    <a href="/admin/login-history.do" th:href="@{/admin/login-history.do}"
+       th:classappend="${menu == 'login'} ? 'is-active'" th:attr="aria-current=${menu == 'login'} ? 'page'">유저 접속</a>
+    <a href="/admin/inquiry.do" th:href="@{/admin/inquiry.do}"
+       th:classappend="${menu == 'inquiry'} ? 'is-active'" th:attr="aria-current=${menu == 'inquiry'} ? 'page'">문의글</a>
+    <a href="/admin/chat.do" th:href="@{/admin/chat.do}"
+       th:classappend="${menu == 'chat'} ? 'is-active'" th:attr="aria-current=${menu == 'chat'} ? 'page'">실시간 상담</a>
+</nav>
+
+<th:block th:fragment="flash">
+    <p class="admin-flash is-success" role="status" th:if="${message != null}" th:text="${message}">저장했습니다.</p>
+    <p class="admin-flash is-error" role="alert" th:if="${error != null}" th:text="${error}">오류</p>
+</th:block>
+
+</body>
+</html>

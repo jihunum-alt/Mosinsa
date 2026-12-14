@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('유저 접속')}"></head>
+<body class="admin">
+    <header th:replace="~{fragments/admin :: topbar}"></header>
+
+    <div class="admin-layout">
+        <nav th:replace="~{fragments/admin :: sidebar(${menu})}"></nav>
+
+        <main class="admin-main">
+            <div class="admin-page-head">
+                <h1>유저 접속</h1>
+                <p>로그인 성공/실패 기록입니다. 최신순 최대 200건까지 보여 줍니다.</p>
+            </div>
+
+            <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+
+            <div class="admin-stats">
+                <div class="admin-stat is-accent">
+                    <span>오늘 로그인 성공</span><b th:text="${summary.todaySuccess}">0</b>
+                </div>
+                <div class="admin-stat is-danger">
+                    <span>오늘 로그인 실패</span><b th:text="${summary.todayFail}">0</b>
+                </div>
+                <div class="admin-stat is-warning">
+                    <span>잠긴 계정</span><b th:text="${summary.lockedUsers}">0</b>
+                </div>
+            </div>
+
+            <!-- 잠긴 계정 (있을 때만) -->
+            <section class="admin-panel" th:if="${!#lists.isEmpty(lockedUsers)}">
+                <h2>잠긴 계정</h2>
+                <p class="admin-panel-desc">로그인을 연속으로 틀려 잠긴 계정입니다. 본인 확인 후 잠금을 해제하세요.</p>
+                <ul class="admin-locked-list">
+                    <li th:each="u : ${lockedUsers}">
+                        <span>
+                            <b th:text="${u.name}">김민준</b>
+                            <small class="muted" th:text="${u.loginId}">user01</small>
+                            <small class="muted" th:text="'실패 ' + ${u.failCount} + '회'">실패 5회</small>
+                        </span>
+                        <form method="post" action="/admin/user/unlock.do" th:action="@{/admin/user/unlock.do}">
+                            <input type="hidden" name="userId" th:value="${u.userId}">
+                            <button type="submit" class="admin-button is-small">잠금 해제</button>
+                        </form>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 검색 -->
+            <form class="admin-filter" method="get" action="/admin/login-history.do" th:action="@{/admin/login-history.do}">
+                <label class="is-grow">
+                    <span>아이디</span>
+                    <input type="search" name="q" th:value="${q}" placeholder="아이디 일부만 입력해도 검색됩니다">
+                </label>
+                <label>
+                    <span>결과</span>
+                    <select name="result">
+                        <option value="all" th:selected="${result == 'all'}">전체</option>
+                        <option value="success" th:selected="${result == 'success'}">성공</option>
+                        <option value="fail" th:selected="${result == 'fail'}">실패</option>
+                    </select>
+                </label>
+                <button type="submit" class="admin-button">조회</button>
+            </form>
+
+            <p class="admin-count">조회 결과 <b th:text="${#lists.size(histories)}">0</b>건</p>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">접속 일시</th>
+                            <th scope="col">아이디</th>
+                            <th scope="col">이름</th>
+                            <th scope="col">결과</th>
+                            <th scope="col">실패 사유</th>
+                            <th scope="col">IP</th>
+                            <th scope="col">브라우저</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="h : ${histories}">
+                            <td class="nowrap" th:text="${#temporals.format(h.loginAt, 'yyyy-MM-dd HH:mm:ss')}">2026-11-28 12:00:00</td>
+                            <td class="mono" th:text="${h.loginId}">user01</td>
+                            <td th:text="${h.userName != null ? h.userName : '-'}">김민준</td>
+                            <td>
+                                <span th:if="${h.success}" class="badge is-success">성공</span>
+                                <span th:unless="${h.success}" class="badge is-danger">실패</span>
+                            </td>
+                            <td th:text="${h.success ? '-' : h.failReasonLabel()}">-</td>
+                            <td class="mono" th:text="${h.ipAddress != null ? h.ipAddress : '-'}">127.0.0.1</td>
+                            <td class="admin-ua" th:text="${h.userAgent != null ? h.userAgent : '-'}" th:title="${h.userAgent}">Mozilla/5.0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(histories)}">
+                            <td colspan="7" class="admin-empty">접속 기록이 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

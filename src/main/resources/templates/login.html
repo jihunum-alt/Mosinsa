@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Story by HTML5 UP (html5up.net), adapted for Mosinsa under CC BY 3.0. -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+    <noscript><link rel="stylesheet" href="/story/assets/css/noscript.css" th:href="@{/story/assets/css/noscript.css}"></noscript>
+</head>
+<body class="is-preload">
+    <header class="site-header">
+        <a class="brand" href="/portal/portal.do" th:href="@{/portal/portal.do}" aria-label="Mosinsa 포탈">MOSINSA<span class="brand-dot">.</span></a>
+    </header>
+
+    <main id="wrapper" class="divided">
+        <section class="banner style1 orient-left content-align-left image-position-right fullscreen onload-image-fade-in onload-content-fade-right">
+            <div class="content">
+                <p class="eyebrow">WELCOME BACK</p>
+                <h1>다시, 나의<br>스타일로.</h1>
+                <p class="major">당신의 취향을 발견하는 공간, Mosinsa에 오신 것을 환영합니다.</p>
+
+                <div class="login-panel">
+                    <h2>로그인</h2>
+                    <form id="login-form" onsubmit="return false;" aria-describedby="login-status">
+                        <div class="field">
+                            <label for="username">아이디</label>
+                            <input type="text" id="username" autocomplete="username" placeholder="아이디를 입력하세요">
+                        </div>
+                        <div class="field">
+                            <label for="password">비밀번호</label>
+                            <input type="password" id="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요">
+                        </div>
+                        <button type="submit" id="submitlogin" class="button primary wide">로그인</button>
+                    </form>
+                    <p class="guest-notice" role="status" th:if="${guestNotice != null}" th:text="${guestNotice}">비로그인 이용이 끝났어요.</p>
+                    <p class="status-note" id="login-status">현재 화면만 준비되었습니다. 계정 인증 기능은 아직 연결되지 않았습니다.</p>
+
+                    <!-- 비로그인으로 쇼핑 (최대 30분, 10분마다 계속 이용 확인) -->
+                    <div class="guest-entry">
+                        <span class="guest-entry-or">또는</span>
+                        <form method="post" action="/guest/start.do" th:action="@{/guest/start.do}">
+                            <button type="submit" class="button wide guest-button">비로그인으로 쇼핑하기</button>
+                        </form>
+                        <p class="guest-entry-note">로그인 없이 최대 30분 이용할 수 있어요. 10분마다 계속 이용할지 물어봐요.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="image story-image">
+                <img src="/story/images/loginbanner.png" th:src="@{/story/images/loginbanner.png}" alt="차분한 색감의 추상 배경">
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+
+    <script src="/story/assets/js/jquery.min.js" th:src="@{/story/assets/js/jquery.min.js}"></script>
+    <script src="/story/assets/js/jquery.scrolly.min.js" th:src="@{/story/assets/js/jquery.scrolly.min.js}"></script>
+    <script src="/story/assets/js/jquery.scrollex.min.js" th:src="@{/story/assets/js/jquery.scrollex.min.js}"></script>
+    <script src="/story/assets/js/browser.min.js" th:src="@{/story/assets/js/browser.min.js}"></script>
+    <script src="/story/assets/js/breakpoints.min.js" th:src="@{/story/assets/js/breakpoints.min.js}"></script>
+    <script src="/story/assets/js/util.js" th:src="@{/story/assets/js/util.js}"></script>
+    <script src="/story/assets/js/main.js" th:src="@{/story/assets/js/main.js}"></script>
+    <script src="/story/assets/js/login.js" th:src="@{/story/assets/js/login.js}"></script>
+</body>
+</html>

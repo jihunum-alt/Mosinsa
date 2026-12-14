@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.name} + ' | Mosinsa'">상품 상세 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
+
+    <main class="product-page product-detail"
+          th:with="sizeType=${product.category.sizeType.name()},
+                   sizes=${sizeType == 'DRESS'} ? ${ {'S','M','L'} } : ${ {'S','M','L','XL'} }">
+
+        <!-- 경로 -->
+        <nav class="breadcrumb" aria-label="현재 위치">
+            <a href="/product/list.do" th:href="@{/product/list.do}">전체</a>
+            <span aria-hidden="true">›</span>
+            <a href="/product/list.do?category=JACKET"
+               th:href="@{/product/list.do(category=${product.category.name()})}"
+               th:text="${product.category.label}">자켓</a>
+        </nav>
+
+        <!-- 상단: 이미지 + 구매 정보 -->
+        <section class="detail-top">
+            <div class="detail-image" th:classappend="${product.soldOut} ? 'is-sold-out'">
+                <img th:if="${product.thumbnailUrl != null}" th:src="@{${product.thumbnailUrl}}" th:alt="${product.name}">
+                <span th:unless="${product.thumbnailUrl != null}" class="product-thumb-empty"
+                      th:text="${product.category.label}" aria-hidden="true">자켓</span>
+                <span th:if="${product.soldOut}" class="sold-out-badge">SOLD OUT</span>
+            </div>
+
+            <div class="detail-info">
+                <p class="detail-brand" th:text="${product.brand}">브랜드</p>
+                <h1 class="detail-name" th:text="${product.name}">상품명</h1>
+
+                <div class="detail-price">
+                    <del th:if="${product.onSale}" th:text="${#numbers.formatInteger(product.price, 1, 'COMMA')} + '원'">119,000원</del>
+                    <p>
+                        <span th:if="${product.onSale}" class="discount-rate" th:text="${product.discountRate} + '%'">25%</span>
+                        <b th:text="${#numbers.formatInteger(product.finalPrice, 1, 'COMMA')} + '원'">89,000원</b>
+                    </p>
+                </div>
+
+                <dl class="detail-meta">
+                    <div><dt>배송</dt><dd>무료배송 · 평일 오후 2시 이전 주문 시 당일 출고</dd></div>
+                    <div><dt>적립</dt><dd th:text="'최대 ' + ${#numbers.formatInteger(product.finalPrice / 100, 1, 'COMMA')} + '원 (1%)'">890원</dd></div>
+                </dl>
+
+                <!-- 구매 옵션 (detail.js) -->
+                <form class="buy-form" id="buy-form" th:attr="data-price=${product.finalPrice}" onsubmit="return false;">
+                    <fieldset class="size-options" th:disabled="${product.soldOut}">
+                        <legend>사이즈</legend>
+                        <label th:each="s : ${sizes}">
+                            <input type="radio" name="size" th:value="${s}" value="M">
+                            <span th:text="${s}">M</span>
+                        </label>
+                    </fieldset>
+
+                    <div class="qty-row" th:unless="${product.soldOut}">
+                        <span class="qty-label">수량</span>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn" data-qty="-1" aria-label="수량 줄이기">−</button>
+                            <input type="number" id="qty" name="qty" value="1" min="1" max="10" aria-label="수량">
+                            <button type="button" class="qty-btn" data-qty="1" aria-label="수량 늘리기">+</button>
+                        </div>
+                    </div>
+
+                    <p class="total-row" th:unless="${product.soldOut}">
+                        <span>총 상품 금액</span>
+                        <b id="total-price" th:text="${#numbers.formatInteger(product.finalPrice, 1, 'COMMA')} + '원'">89,000원</b>
+                    </p>
+
+                    <p class="buy-message" id="buy-message" role="status" aria-live="polite"></p>
+
+                    <div class="buy-buttons" th:unless="${product.soldOut}">
+                        <button type="button" class="button" data-action="cart">장바구니</button>
+                        <button type="button" class="button primary" data-action="buy">바로 구매</button>
+                    </div>
+                    <div class="buy-buttons" th:if="${product.soldOut}">
+                        <button type="button" class="button primary" disabled>품절된 상품입니다</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 하단 탭 이동 -->
+        <nav class="detail-tabs" aria-label="상품 정보 메뉴">
+            <a href="#detail-desc">상품 정보</a>
+            <a href="#detail-size">사이즈</a>
+            <a href="#detail-delivery">배송 · 교환 · 반품</a>
+        </nav>
+
+        <!-- 상품 정보 -->
+        <section class="detail-section" id="detail-desc">
+            <h2>상품 정보</h2>
+            <p class="detail-desc" th:if="${product.description != null}" th:text="${product.description}">설명</p>
+            <p class="detail-desc is-empty" th:if="${product.description == null}">상품 설명이 준비 중입니다.</p>
+        </section>
+
+        <!-- 사이즈 -->
+        <section class="detail-section" id="detail-size">
+            <h2>사이즈 <small>(단위: cm)</small></h2>
+            <div class="table-wrap">
+                <table class="size-table" th:if="${sizeType == 'TOP'}">
+                    <thead><tr><th>사이즈</th><th>총장</th><th>어깨너비</th><th>가슴단면</th><th>소매길이</th></tr></thead>
+                    <tbody>
+                        <tr><th>S</th><td>64</td><td>40</td><td>48</td><td>58</td></tr>
+                        <tr><th>M</th><td>66</td><td>42</td><td>50</td><td>59</td></tr>
+                        <tr><th>L</th><td>68</td><td>44</td><td>52</td><td>60</td></tr>
+                        <tr><th>XL</th><td>70</td><td>46</td><td>54</td><td>61</td></tr>
+                    </tbody>
+                </table>
+                <table class="size-table" th:if="${sizeType == 'BOTTOM'}">
+                    <thead><tr><th>사이즈</th><th>총장</th><th>허리단면</th><th>엉덩이단면</th><th>허벅지단면</th><th>밑위</th></tr></thead>
+                    <tbody>
+                        <tr><th>S</th><td>98</td><td>34</td><td>47</td><td>29</td><td>28</td></tr>
+                        <tr><th>M</th><td>99</td><td>36</td><td>49</td><td>30</td><td>29</td></tr>
+                        <tr><th>L</th><td>100</td><td>38</td><td>51</td><td>31</td><td>30</td></tr>
+                        <tr><th>XL</th><td>101</td><td>40</td><td>53</td><td>32</td><td>31</td></tr>
+                    </tbody>
+                </table>
+                <table class="size-table" th:if="${sizeType == 'DRESS'}">
+                    <thead><tr><th>사이즈</th><th>총장</th><th>어깨너비</th><th>가슴단면</th><th>허리단면</th></tr></thead>
+                    <tbody>
+                        <tr><th>S</th><td>82</td><td>34</td><td>42</td><td>33</td></tr>
+                        <tr><th>M</th><td>84</td><td>35</td><td>44</td><td>35</td></tr>
+                        <tr><th>L</th><td>86</td><td>36</td><td>46</td><td>37</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="detail-note">측정 방법에 따라 1~3cm 오차가 있을 수 있습니다.</p>
+        </section>
+
+        <!-- 배송 · 교환 · 반품 -->
+        <section class="detail-section" id="detail-delivery">
+            <h2>배송 · 교환 · 반품</h2>
+            <dl class="policy-list">
+                <div><dt>배송</dt><dd>전 상품 무료배송입니다. 평일 오후 2시 이전 결제 완료 시 당일 출고되며, 출고 후 1~3일 내 받아보실 수 있습니다. (도서산간 지역은 추가 기간이 걸릴 수 있습니다)</dd></div>
+                <div><dt>교환 · 반품</dt><dd>상품 수령 후 7일 이내 신청할 수 있습니다. 단순 변심에 의한 교환·반품은 왕복 배송비 6,000원이 부과됩니다.</dd></div>
+                <div><dt>불가 사유</dt><dd>착용 흔적, 세탁, 오염, 택 제거 등으로 상품 가치가 떨어진 경우 교환·반품이 어렵습니다.</dd></div>
+            </dl>
+        </section>
+
+        <!-- 같은 카테고리 상품 -->
+        <section class="detail-section" th:if="${!#lists.isEmpty(related)}">
+            <h2 th:text="${product.category.label} + ' 다른 상품'">자켓 다른 상품</h2>
+            <ul class="product-grid">
+                <th:block th:each="p : ${related}">
+                    <li th:replace="~{fragments/product-card :: card(${p})}"></li>
+                </th:block>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+    <script src="/story/assets/js/detail.js" th:src="@{/story/assets/js/detail.js}"></script>
+</body>
+</html>

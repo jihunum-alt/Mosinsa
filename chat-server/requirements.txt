@@ -1,0 +1,10 @@
+# 파이썬 채팅 서버 라이브러리 (버전 고정)
+fastapi==0.115.6          # 웹 프레임워크 (REST API + 웹소켓)
+uvicorn[standard]==0.34.0 # FastAPI 를 실행하는 ASGI 서버 (자바의 톰캣 역할)
+PyJWT==2.10.1             # 자바가 발급한 채팅 토큰(JWT) 검사
+oracledb==2.5.1           # Oracle 접속 (thin 모드: 오라클 클라이언트 설치 불필요)
+python-dotenv==1.0.1      # .env 파일 읽기
+
+# 테스트용
+pytest==8.3.4
+httpx==0.28.1             # FastAPI TestClient 가 사용

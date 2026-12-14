@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: Mosinsa
+
+  # ---------------------------------------------------------------
+  # chat-server/.env 도 설정으로 읽음 (파이썬 채팅 서버와 같은 파일을 같이 씀)
+  #   채팅 비밀 키(CHAT_JWT_SECRET) 등을 한 곳에서 관리하기 위함
+  #   optional: 파일이 없어도 실행은 됨 (그때는 기존 자바 웹소켓 상담으로 동작)
+  #   [.properties]: .env 를 "키=값" 형식으로 읽으라는 뜻
+  # ---------------------------------------------------------------
+  config:
+    import: "optional:file:./chat-server/.env[.properties]"
+
+  # ---------------------------------------------------------------
+  # Oracle (Docker 컨테이너, FREEPDB1)
+  #   비밀번호는 코드에 쓰지 않고 환경변수 DB_PASSWORD 로 받음
+  #   IntelliJ: 실행 구성 편집 → 환경 변수 → DB_PASSWORD=비밀번호
+  # ---------------------------------------------------------------
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
+    username: MOSINSA
+    password: ${DB_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+
+  # ---------------------------------------------------------------
+  # JPA
+  #   ddl-auto: none → 테이블은 db/create_tables.sql 로 관리 (JPA가 건드리지 않음)
+  #   절대 create / create-drop 으로 바꾸지 말 것 (데이터가 지워짐)
+  # ---------------------------------------------------------------
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+# ---------------------------------------------------------------
+# 실시간 상담
+#   server      : java   = 이 쇼핑몰 안의 웹소켓(/ws/chat)으로 상담
+#                 python = chat-server 폴더의 파이썬 FastAPI 서버로 상담
+#                          (쇼핑몰은 GET /chat/token.do 로 채팅 토큰만 발급)
+#   server-url  : python 일 때 브라우저가 접속할 웹소켓 주소
+#   jwt-secret  : 채팅 토큰 서명 키 (파이썬 서버와 같은 값, 코드에 쓰지 말고 .env 에)
+#   open/close  : 운영 시간 (한국 시간, 시작 이상 ~ 종료 미만)
+#   값은 chat-server/.env 에서 가져오고, 없으면 : 뒤의 기본값
+# ---------------------------------------------------------------
+mosinsa:
+  chat:
+    server: ${CHAT_SERVER:java}
+    server-url: ${CHAT_SERVER_URL:ws://localhost:9000/ws/chat}
+    jwt-secret: ${CHAT_JWT_SECRET:}
+    open-time: ${CHAT_OPEN_TIME:09:00}
+    close-time: ${CHAT_CLOSE_TIME:18:00}

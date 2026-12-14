@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.mosinsa'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'   // 실시간 상담 (웹소켓)
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // JPA
+    runtimeOnly    'com.oracle.database.jdbc:ojdbc11'                         // Oracle 드라이버
+    implementation 'org.springframework.security:spring-security-crypto'     // BCrypt만 사용
+
+    // 채팅 토큰(JWT) 발급 - 파이썬 채팅 서버가 이 토큰으로 로그인한 사람인지 확인
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly    'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly    'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// ---------------------------------------------------------------
+// 상품 데이터 수집 / 적재
+//   1) ./gradlew collectProducts                      : 네이버 쇼핑 API → CSV (외장하드)
+//   2) ./gradlew importProducts --args="CSV파일경로"   : CSV → DB (PRODUCTS)
+// ---------------------------------------------------------------
+tasks.register('collectProducts', JavaExec) {
+    group = 'mosinsa'
+    description = '네이버 쇼핑 API에서 상품을 받아 CSV로 저장 (NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 필요)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.mosinsa.importer.ProductCollector'
+}
+
+tasks.register('importProducts', JavaExec) {
+    group = 'mosinsa'
+    description = 'CSV 파일을 PRODUCTS 테이블에 적재 (DB_PASSWORD 필요)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.mosinsa.MosinsaApplication'
+    jvmArgs = ['-Dspring.profiles.active=import']
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Story by HTML5 UP (html5up.net), adapted for Mosinsa under CC BY 3.0. -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>포탈 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+    <noscript><link rel="stylesheet" href="/story/assets/css/noscript.css" th:href="@{/story/assets/css/noscript.css}"></noscript>
+</head>
+<body class="is-preload">
+    <th:block th:replace="~{fragments/header :: header('#discover')}"></th:block>
+
+    <main id="wrapper" class="divided">
+        <section class="banner style1 orient-left content-align-left image-position-right fullscreen onload-image-fade-in onload-content-fade-right">
+            <div class="content">
+                <p class="eyebrow">MOSINSA / STYLE PORTAL</p>
+                <h1>일상에 스타일을<br>더하다.</h1>
+                <p class="major">새로운 취향을 발견하고, 나다운 순간을 만들어 보세요.</p>
+                <ul class="actions stacked">
+                    <li><a href="#discover" class="button big wide smooth-scroll-middle">둘러보기</a></li>
+                </ul>
+            </div>
+            <div class="image story-image">
+                <img src="/images/products/p10-black-blazer-skirt-set.jpg" th:src="@{/images/products/p10-black-blazer-skirt-set.jpg}" alt="블랙 블레이저와 스커트 세트를 입은 모델">
+            </div>
+        </section>
+
+        <section class="spotlight style1 orient-right content-align-left image-position-center onscroll-image-fade-in" id="discover">
+            <div class="content">
+                <p class="eyebrow">01 / DISCOVER</p>
+                <h2>오늘의 발견</h2>
+                <p>익숙한 하루에도 새로운 영감은 있습니다. Mosinsa에서 취향의 시작을 찾아보세요.</p>
+            </div>
+            <div class="image story-image">
+                <img src="/images/products/p04-cream-cable-knit.jpg" th:src="@{/images/products/p04-cream-cable-knit.jpg}" alt="크림색 케이블 니트를 입은 모델" loading="lazy">
+            </div>
+        </section>
+
+        <section class="spotlight style1 orient-left content-align-left image-position-center onscroll-image-fade-in" id="mood">
+            <div class="content">
+                <p class="eyebrow">02 / YOUR MOOD</p>
+                <h2>나만의 무드</h2>
+                <p>다양한 분위기를 살펴보고 마음에 드는 스타일을 천천히 골라 보세요.</p>
+            </div>
+            <div class="image story-image">
+                <img src="/images/products/p06-black-blazer.jpg" th:src="@{/images/products/p06-black-blazer.jpg}" alt="블랙 블레이저를 입은 모델" loading="lazy">
+            </div>
+        </section>
+
+        <section class="spotlight style1 orient-right content-align-left image-position-center onscroll-image-fade-in" id="story">
+            <div class="content">
+                <p class="eyebrow">03 / OUR STORY</p>
+                <h2>계속되는 이야기</h2>
+                <p>스타일에 대한 이야기와 경험을 하나씩 채워 나갈 공간입니다.</p>
+                <ul class="actions stacked">
+                    <li><a href="/login.do" th:href="@{/login.do}" class="button">로그인 화면 보기</a></li>
+                </ul>
+            </div>
+            <div class="image story-image">
+                <img src="/images/products/p09-white-shirring-blouse.jpg" th:src="@{/images/products/p09-white-shirring-blouse.jpg}" alt="화이트 셔링 블라우스를 입은 모델" loading="lazy">
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+
+    <script src="/story/assets/js/jquery.min.js" th:src="@{/story/assets/js/jquery.min.js}"></script>
+    <script src="/story/assets/js/jquery.scrolly.min.js" th:src="@{/story/assets/js/jquery.scrolly.min.js}"></script>
+    <script src="/story/assets/js/jquery.scrollex.min.js" th:src="@{/story/assets/js/jquery.scrollex.min.js}"></script>
+    <script src="/story/assets/js/browser.min.js" th:src="@{/story/assets/js/browser.min.js}"></script>
+    <script src="/story/assets/js/breakpoints.min.js" th:src="@{/story/assets/js/breakpoints.min.js}"></script>
+    <script src="/story/assets/js/util.js" th:src="@{/story/assets/js/util.js}"></script>
+    <script src="/story/assets/js/main.js" th:src="@{/story/assets/js/main.js}"></script>
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+</body>
+</html>

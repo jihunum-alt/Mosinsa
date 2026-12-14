@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('결제 내역')}"></head>
+<body class="admin">
+    <header th:replace="~{fragments/admin :: topbar}"></header>
+
+    <div class="admin-layout">
+        <nav th:replace="~{fragments/admin :: sidebar(${menu})}"></nav>
+
+        <main class="admin-main">
+            <div class="admin-page-head">
+                <h1>결제 내역</h1>
+                <p>카드 결제 내역입니다. 카드번호는 PG사가 준 마스킹 번호만 보관합니다. 최신순 최대 200건까지 보여 줍니다.</p>
+            </div>
+
+            <div class="admin-stats">
+                <div class="admin-stat">
+                    <span>결제 완료 건수</span><b th:text="${summary.paidCount}">0</b>
+                </div>
+                <div class="admin-stat is-accent">
+                    <span>실 결제 금액 (취소 제외)</span><b th:text="${#numbers.formatInteger(summary.netAmount, 1, 'COMMA')} + '원'">0원</b>
+                </div>
+                <div class="admin-stat">
+                    <span>전체 취소</span><b th:text="${summary.canceledCount}">0</b>
+                </div>
+                <div class="admin-stat is-danger">
+                    <span>결제 실패</span><b th:text="${summary.failedCount}">0</b>
+                </div>
+            </div>
+
+            <!-- 상태 탭 -->
+            <nav class="admin-tabs" aria-label="결제 상태">
+                <a href="/admin/payment.do" th:href="@{/admin/payment.do}" th:classappend="${status == null} ? 'is-active'">전체</a>
+                <a href="/admin/payment.do?status=PAID" th:href="@{/admin/payment.do(status='PAID')}" th:classappend="${status == 'PAID'} ? 'is-active'">결제 완료</a>
+                <a href="/admin/payment.do?status=PARTIAL_CANCELED" th:href="@{/admin/payment.do(status='PARTIAL_CANCELED')}" th:classappend="${status == 'PARTIAL_CANCELED'} ? 'is-active'">부분 취소</a>
+                <a href="/admin/payment.do?status=CANCELED" th:href="@{/admin/payment.do(status='CANCELED')}" th:classappend="${status == 'CANCELED'} ? 'is-active'">전체 취소</a>
+                <a href="/admin/payment.do?status=FAILED" th:href="@{/admin/payment.do(status='FAILED')}" th:classappend="${status == 'FAILED'} ? 'is-active'">결제 실패</a>
+                <a href="/admin/payment.do?status=READY" th:href="@{/admin/payment.do(status='READY')}" th:classappend="${status == 'READY'} ? 'is-active'">결제 대기</a>
+            </nav>
+
+            <p class="admin-count">조회 결과 <b th:text="${#lists.size(payments)}">0</b>건</p>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">결제일시</th>
+                            <th scope="col">주문번호</th>
+                            <th scope="col">주문자</th>
+                            <th scope="col">카드</th>
+                            <th scope="col">할부</th>
+                            <th scope="col" class="num">결제 금액</th>
+                            <th scope="col" class="num">취소 금액</th>
+                            <th scope="col">상태</th>
+                            <th scope="col">승인번호 / 실패 사유</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td class="nowrap" th:text="${#temporals.format(p.approvedAt != null ? p.approvedAt : p.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 12:00</td>
+                            <td class="mono" th:text="${p.orderNo}">20261128-000001</td>
+                            <td class="nowrap"><b th:text="${p.userName}">김민준</b> <small class="muted" th:text="${p.loginId}">user01</small></td>
+                            <td>
+                                <span th:text="${p.cardCompany != null ? p.cardCompany : '-'}">신한</span>
+                                <small class="muted mono" th:if="${p.cardNumberMasked != null}" th:text="${p.cardNumberMasked}">4330-12**-****-1234</small>
+                            </td>
+                            <td class="nowrap" th:text="${p.installmentMonths == 0 ? '일시불' : p.installmentMonths + '개월'}">일시불</td>
+                            <td class="num" th:text="${#numbers.formatInteger(p.amount, 1, 'COMMA')} + '원'">58,000원</td>
+                            <td class="num" th:text="${p.canceledAmount > 0 ? #numbers.formatInteger(p.canceledAmount, 1, 'COMMA') + '원' : '-'}">-</td>
+                            <td th:switch="${p.status}">
+                                <span th:case="'PAID'" class="badge is-success" th:text="${p.statusLabel()}">결제 완료</span>
+                                <span th:case="'FAILED'" class="badge is-danger" th:text="${p.statusLabel()}">결제 실패</span>
+                                <span th:case="'PARTIAL_CANCELED'" class="badge is-warning" th:text="${p.statusLabel()}">부분 취소</span>
+                                <span th:case="*" class="badge is-muted" th:text="${p.statusLabel()}">전체 취소</span>
+                            </td>
+                            <td>
+                                <span class="mono" th:if="${p.approvalNo != null}" th:text="${p.approvalNo}">30001234</span>
+                                <span class="text-danger" th:if="${p.approvalNo == null and p.failMessage != null}" th:text="${p.failMessage}">한도 초과</span>
+                                <span class="muted" th:if="${p.approvalNo == null and p.failMessage == null}">-</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(payments)}">
+                            <td colspan="9" class="admin-empty">결제 내역이 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

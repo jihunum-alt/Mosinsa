@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+    상품 카드 (목록, 상세 페이지 하단 "같은 카테고리 상품"에서 같이 사용)
+    사용법: <th:block th:each="p : ${products}"><li th:replace="~{fragments/product-card :: card(${p})}"></li></th:block>
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<ul>
+    <li th:fragment="card(p)" class="product-card" th:classappend="${p.soldOut} ? 'is-sold-out'">
+        <a class="product-link" href="/product/detail.do?id=1" th:href="@{/product/detail.do(id=${p.id})}">
+            <div class="product-thumb">
+                <img th:if="${p.thumbnailUrl != null}" th:src="@{${p.thumbnailUrl}}" th:alt="${p.name}" loading="lazy">
+                <span th:unless="${p.thumbnailUrl != null}" class="product-thumb-empty"
+                      th:text="${p.category.label}" aria-hidden="true">반팔</span>
+                <span th:if="${p.soldOut}" class="sold-out-badge">SOLD OUT</span>
+            </div>
+            <div class="product-info">
+                <p class="product-brand" th:text="${p.brand}">브랜드</p>
+                <p class="product-name" th:text="${p.name}">상품명</p>
+                <p class="product-price">
+                    <span th:if="${p.onSale}" class="discount-rate" th:text="${p.discountRate} + '%'">20%</span>
+                    <b th:text="${#numbers.formatInteger(p.finalPrice, 1, 'COMMA')} + '원'">29,000원</b>
+                    <del th:if="${p.onSale}" th:text="${#numbers.formatInteger(p.price, 1, 'COMMA')} + '원'">39,000원</del>
+                </p>
+            </div>
+        </a>
+    </li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${category != null ? category.label : '전체 상품'} + ' | Mosinsa'">상품 목록 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
+
+    <main class="product-page">
+        <!-- 제목 -->
+        <div class="product-page-head">
+            <p class="eyebrow">CATEGORY</p>
+            <h1 th:text="${category != null ? category.label : '전체 상품'}">반팔</h1>
+            <p class="product-count">총 <b th:text="${#lists.size(products)}">0</b>개</p>
+        </div>
+
+        <!-- 카테고리 탭 -->
+        <nav class="category-tabs" aria-label="카테고리 선택">
+            <a href="/product/list.do" th:href="@{/product/list.do}"
+               th:classappend="${category == null} ? 'is-active'"
+               th:attr="aria-current=${category == null} ? 'page'">전체</a>
+            <a th:each="c : ${categories}"
+               href="/product/list.do?category=SHORT_SLEEVE"
+               th:href="@{/product/list.do(category=${c.name()})}"
+               th:text="${c.label}"
+               th:classappend="${c == category} ? 'is-active'"
+               th:attr="aria-current=${c == category} ? 'page'">반팔</a>
+        </nav>
+
+        <!-- 상품 목록 -->
+        <ul class="product-grid" th:if="${!#lists.isEmpty(products)}">
+            <!-- th:replace 가 th:each 보다 먼저 처리되므로 반복은 바깥 th:block 에서 -->
+            <th:block th:each="p : ${products}">
+                <li th:replace="~{fragments/product-card :: card(${p})}"></li>
+            </th:block>
+        </ul>
+
+        <!-- 상품이 없을 때 -->
+        <div class="product-empty" th:if="${#lists.isEmpty(products)}">
+            <p>등록된 상품이 없습니다.</p>
+            <a class="text-link" href="/product/list.do" th:href="@{/product/list.do}">전체 상품 보기 <span aria-hidden="true">→</span></a>
+        </div>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+</body>
+</html>
