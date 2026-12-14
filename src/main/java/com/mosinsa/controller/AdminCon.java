@@ -2,6 +2,8 @@ package com.mosinsa.controller;
 
 import com.mosinsa.admin.AdminService;
 import com.mosinsa.admin.AdminService.StockFilter;
+import com.mosinsa.payment.Payment;
+import com.mosinsa.payment.PaymentService;
 import com.mosinsa.product.Category;
 import com.mosinsa.product.Product;
 import org.springframework.http.HttpStatus;
@@ -24,6 +26,7 @@ import java.util.Set;
  *   GET  /admin/product.do          : 상품 재고
  *   POST /admin/product/stock.do    : 재고 수정
  *   GET  /admin/payment.do          : 결제 내역
+ *   POST /admin/payment/cancel.do   : 결제 취소 (토스페이먼츠 전체/부분 취소)
  *   GET  /admin/login-history.do    : 유저 접속 (로그인 이력)
  *   POST /admin/user/unlock.do      : 잠긴 계정 해제
  *   GET  /admin/inquiry.do          : 문의글 목록
@@ -38,9 +41,11 @@ public class AdminCon {
     private static final Set<String> INQUIRY_STATUSES = Set.of("WAITING", "ANSWERED");
 
     private final AdminService adminService;
+    private final PaymentService paymentService;
 
-    public AdminCon(AdminService adminService) {
+    public AdminCon(AdminService adminService, PaymentService paymentService) {
         this.adminService = adminService;
+        this.paymentService = paymentService;
     }
 
     /** /admin 으로 들어오면 첫 메뉴(상품 재고)로 */
@@ -101,10 +106,29 @@ public class AdminCon {
         // Set.of 로 만든 Set 은 contains(null) 을 하면 오류가 나서 null 을 먼저 거름
         String selected = status != null && PAYMENT_STATUSES.contains(status) ? status : null;
         model.addAttribute("summary", adminService.paymentSummary());
+        // 취소 폼마다 넣을 요청 번호 (같은 화면에서 두 번 눌러도 토스에 한 번만 취소되게)
+        model.addAttribute("cancelRequestId", java.util.UUID.randomUUID().toString());
         model.addAttribute("payments", adminService.findPayments(selected));
         model.addAttribute("status", selected);
         model.addAttribute("menu", "payment");
         return "admin/payment";
+    }
+
+    /** 결제 취소: 금액을 비우면 남은 금액 전부 */
+    @PostMapping("/payment/cancel.do")
+    public String cancelPayment(@RequestParam("paymentId") long paymentId,
+                                @RequestParam(value = "amount", required = false) Long amount,
+                                @RequestParam(value = "reason", required = false) String reason,
+                                @RequestParam(value = "requestId", required = false) String requestId,
+                                RedirectAttributes redirect) {
+        try {
+            Payment.Status status = paymentService.cancel(paymentId, amount, reason, requestId);
+            redirect.addFlashAttribute("message", "결제 #" + paymentId + " 취소 완료 ("
+                    + (status == Payment.Status.CANCELED ? "전체 취소" : "부분 취소") + ")");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/payment.do";
     }
 
     // ===== 유저 접속 =====

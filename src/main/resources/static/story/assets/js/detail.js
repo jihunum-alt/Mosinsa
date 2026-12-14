@@ -1,7 +1,8 @@
 /*
  * 상품 상세 페이지
  *   - 수량 + / - (1~10개), 총 상품 금액 계산
- *   - 장바구니 / 바로 구매: 사이즈를 골랐는지 확인 (실제 주문 기능은 아직 없음)
+ *   - 바로 구매: 사이즈를 골랐는지 확인 → 주문서(/order/checkout.do)로 이동
+ *   - 장바구니: 아직 준비 중
  */
 (function () {
     var form = document.getElementById("buy-form");
@@ -60,9 +61,14 @@
                 form.querySelector('input[name="size"]').focus();
                 return;
             }
-            var label = btn.dataset.action === "cart" ? "장바구니" : "주문";
-            showMessage(size.value + " 사이즈 " + clampQty(qtyInput.value) + "개 · " + label
-                    + " 기능은 준비 중입니다.", false);
+            if (btn.dataset.action === "buy") {
+                // 금액은 주문서에서 서버가 다시 계산함 (여기서는 상품/사이즈/수량만 넘김)
+                location.href = "/order/checkout.do?productId=" + encodeURIComponent(form.dataset.productId)
+                        + "&size=" + encodeURIComponent(size.value)
+                        + "&qty=" + clampQty(qtyInput.value);
+                return;
+            }
+            showMessage(size.value + " 사이즈 " + clampQty(qtyInput.value) + "개 · 장바구니 기능은 준비 중입니다.", false);
         });
     });
 

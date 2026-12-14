@@ -863,3 +863,57 @@ a.admin-stat:hover {
         height: 28rem;
     }
 }
+
+/* ===== 결제 취소 (admin/payment.html) ===== */
+.admin-cancel summary {
+    display: inline-flex;
+    align-items: center;
+    list-style: none;
+}
+
+.admin-cancel summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-cancel[open] summary {
+    background: var(--accent);
+}
+
+.admin-cancel form {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(25, 24, 23, 0.12);
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    padding: 0.75rem;
+    position: absolute;
+    right: 1rem;
+    width: 15rem;
+    z-index: 5;
+}
+
+.admin-cancel label {
+    color: var(--muted);
+    display: grid;
+    font-size: 0.72rem;
+    font-weight: 700;
+    gap: 0.25rem;
+}
+
+.admin-cancel input {
+    border: 1px solid #d9d2cd;
+    border-radius: 6px;
+    font: inherit;
+    height: 2rem;
+    padding: 0 0.5rem;
+}
+
+.admin-button.is-danger {
+    background: var(--danger);
+}
+
+.admin-table td:has(.admin-cancel) {
+    position: relative;
+}

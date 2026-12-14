@@ -50,7 +50,7 @@
                 </dl>
 
                 <!-- 구매 옵션 (detail.js) -->
-                <form class="buy-form" id="buy-form" th:attr="data-price=${product.finalPrice}" onsubmit="return false;">
+                <form class="buy-form" id="buy-form" th:attr="data-price=${product.finalPrice}, data-product-id=${product.id}" onsubmit="return false;">
                     <fieldset class="size-options" th:disabled="${product.soldOut}">
                         <legend>사이즈</legend>
                         <label th:each="s : ${sizes}">

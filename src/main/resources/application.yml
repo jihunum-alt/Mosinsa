@@ -9,7 +9,9 @@ spring:
   #   [.properties]: .env 를 "키=값" 형식으로 읽으라는 뜻
   # ---------------------------------------------------------------
   config:
-    import: "optional:file:./chat-server/.env[.properties]"
+    import:
+      - "optional:file:./chat-server/.env[.properties]"
+      - "optional:file:./.env[.properties]"      # 토스페이먼츠 키 (프로젝트 루트 .env)
 
   # ---------------------------------------------------------------
   # Oracle (Docker 컨테이너, FREEPDB1)
@@ -56,3 +58,14 @@ mosinsa:
     jwt-secret: ${CHAT_JWT_SECRET:}
     open-time: ${CHAT_OPEN_TIME:09:00}
     close-time: ${CHAT_CLOSE_TIME:18:00}
+
+# ---------------------------------------------------------------
+# 토스페이먼츠 (카드 결제)
+#   키는 코드에 쓰지 않고 프로젝트 루트의 .env 에 넣음 (.env.example 참고, .env 는 git 에 안 올라감)
+#   client-key : 결제창(브라우저)용  test_ck_...
+#   secret-key : 승인/취소(서버)용  test_sk_...  ← 절대 외부 노출 금지
+# ---------------------------------------------------------------
+  toss:
+    client-key: ${TOSS_CLIENT_KEY:}
+    secret-key: ${TOSS_SECRET_KEY:}
+    api-url: https://api.tosspayments.com

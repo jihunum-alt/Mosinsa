@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>결제 실패 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
+
+    <main class="order-page">
+        <div class="order-head">
+            <p class="eyebrow">PAYMENT</p>
+            <h1>결제가 완료되지 않았어요</h1>
+        </div>
+        <div class="order-error">
+            <!--/* 토스가 준 메시지도 th:text 로만 보여 줌 (주소에 스크립트를 넣어도 글자로만 보임) */-->
+            <p th:text="${message}">결제에 실패했어요.</p>
+            <p class="order-note" th:if="${orderNo != null}">주문번호 <span th:text="${orderNo}">MS...</span> · 결제되지 않은 주문은 자동으로 취소돼요.</p>
+            <a class="text-link" href="/product/list.do" th:href="@{/product/list.do}">상품 목록으로 <span aria-hidden="true">→</span></a>
+        </div>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+</body>
+</html>

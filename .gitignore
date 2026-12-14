@@ -48,3 +48,6 @@ __pycache__/
 
 ### 원본 이미지 (상품용은 src/main/resources/static/images/products 에 있음) ###
 /image/
+
+### 쇼핑몰 설정 (토스페이먼츠 키) ###
+/.env

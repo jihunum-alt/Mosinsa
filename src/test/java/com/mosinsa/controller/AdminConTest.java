@@ -12,6 +12,8 @@ import com.mosinsa.admin.AdminService;
 import com.mosinsa.admin.AdminInterceptor;
 import com.mosinsa.admin.AdminWebConfig;
 import com.mosinsa.product.Category;
+import com.mosinsa.payment.Payment;
+import com.mosinsa.payment.PaymentService;
 import com.mosinsa.product.Product;
 import com.mosinsa.user.User;
 import com.mosinsa.user.UserRepository;
@@ -57,6 +59,9 @@ class AdminConTest {
 
     @MockitoBean
     AdminService adminService;
+
+    @MockitoBean
+    PaymentService paymentService;
 
     // AdminInterceptor 가 매 요청 DB 에서 권한을 다시 확인하므로 가짜 UserRepository 가 필요
     @MockitoBean
@@ -250,6 +255,21 @@ class AdminConTest {
         mockMvc.perform(post("/admin/product/stock.do").session(admin).param("id", "1").param("stockQty", "-1"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("error", "재고는 0 ~ 999999 사이로 입력하세요."));
+    }
+
+    @Test
+    void cancelPaymentShowsResult() throws Exception {
+        given(paymentService.cancel(1L, 5000L, "차액 환불", "req-12345678")).willReturn(Payment.Status.PARTIAL_CANCELED);
+        mockMvc.perform(post("/admin/payment/cancel.do").session(admin)
+                        .param("paymentId", "1").param("amount", "5000").param("reason", "차액 환불").param("requestId", "req-12345678"))
+                .andExpect(redirectedUrl("/admin/payment.do"))
+                .andExpect(flash().attribute("message", "결제 #1 취소 완료 (부분 취소)"));
+    }
+
+    @Test
+    void paymentPageHasCancelButtonForPaidOnly() throws Exception {
+        mockMvc.perform(get("/admin/payment.do").session(admin))
+                .andExpect(content().string(containsString("action=\"/admin/payment/cancel.do\"")));
     }
 
     @Test

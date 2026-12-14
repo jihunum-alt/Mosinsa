@@ -1543,3 +1543,255 @@ body.is-guest-modal-open {
         padding: 0.25rem 0.55rem;
     }
 }
+
+/* ---------------------------------------------------------------
+   주문서 / 주문 완료 / 결제 실패 (templates/order/*, payment/fail.html)
+   --------------------------------------------------------------- */
+.order-page {
+    margin: 0 auto;
+    max-width: 68rem;
+    padding: 2.5rem 2rem 5rem;
+}
+
+.order-head h1 {
+    color: #191817;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin: 0 0 0.4rem;
+}
+
+.order-no {
+    color: #77706d;
+    font-size: 0.85rem;
+    margin: 0 0 1.8rem;
+}
+
+.order-no b {
+    color: #191817;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.order-layout {
+    align-items: flex-start;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    margin-top: 1.5rem;
+}
+
+.order-form h2,
+.order-summary h2 {
+    color: #191817;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+}
+
+.order-form h2:not(:first-child) {
+    margin-top: 2rem;
+}
+
+.order-field {
+    margin-bottom: 1rem;
+}
+
+.order-field label {
+    color: #3d3937;
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.order-field label small {
+    color: #a9a19d;
+    font-weight: 500;
+}
+
+.order-field input {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd2cc;
+    border-radius: 0.5rem;
+    height: 2.8rem;
+}
+
+.order-field input:focus {
+    border-color: #a65c49;
+    box-shadow: 0 0 0 1px #a65c49;
+}
+
+.order-field.is-zip input {
+    max-width: 9rem;
+}
+
+.order-summary {
+    background: #faf8f7;
+    border: 1px solid #eee9e5;
+    border-radius: 1rem;
+    padding: 1.4rem;
+    position: sticky;
+    top: 1.5rem;
+}
+
+.order-product {
+    align-items: center;
+    border-bottom: 1px solid #eee9e5;
+    display: flex;
+    gap: 0.9rem;
+    padding-bottom: 1rem;
+}
+
+.order-form .order-product {
+    padding: 0.8rem 0;
+}
+
+.order-product img {
+    border-radius: 0.5rem;
+    flex: 0 0 4rem;
+    height: 5rem;
+    object-fit: cover;
+    width: 4rem;
+}
+
+.order-product p {
+    margin: 0;
+}
+
+.order-product-brand {
+    color: #8a827e;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.order-product-name {
+    color: #191817;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.order-product-option {
+    color: #77706d;
+    font-size: 0.8rem;
+}
+
+.order-amounts,
+.order-info {
+    margin: 1rem 0;
+}
+
+.order-amounts div,
+.order-info div {
+    display: flex;
+    font-size: 0.85rem;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+}
+
+.order-info div {
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.order-amounts dt,
+.order-info dt {
+    color: #77706d;
+    flex: 0 0 auto;
+}
+
+.order-info dt {
+    flex-basis: 5rem;
+}
+
+.order-amounts dd,
+.order-info dd {
+    color: #191817;
+    margin: 0;
+}
+
+.order-amounts .is-total {
+    border-top: 1px solid #e6dfda;
+    margin-top: 0.4rem;
+    padding-top: 0.8rem;
+}
+
+.order-amounts .is-total dt {
+    color: #191817;
+    font-weight: 700;
+}
+
+.order-amounts .is-total dd {
+    color: #a65c49;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.order-note {
+    color: #8a827e;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    margin: 0 0 1rem;
+}
+
+.order-test-badge {
+    background: #fff4d6;
+    border-radius: 0.5rem;
+    color: #8a6100;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin: 0 0 0.8rem;
+    padding: 0.5rem 0.7rem;
+}
+
+.order-message {
+    font-size: 0.82rem;
+    margin: 0 0 0.6rem;
+    min-height: 0;
+}
+
+.order-message.is-error {
+    color: #c0392b;
+    font-weight: 600;
+}
+
+.order-page .order-pay,
+.order-page .order-receipt {
+    display: block;
+    margin-top: 0.4rem;
+    max-width: none;
+    text-align: center;
+    width: 100%;
+}
+
+.order-page .order-pay.is-busy {
+    opacity: 0.6;
+}
+
+.order-error {
+    background: #fff;
+    border: 1px solid #eee9e5;
+    border-radius: 1rem;
+    margin-top: 1.5rem;
+    padding: 1.6rem;
+}
+
+.order-error p {
+    color: #3d3937;
+    margin: 0 0 1rem;
+}
+
+@media (max-width: 900px) {
+    .order-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .order-summary {
+        position: static;
+    }
+
+    .order-page {
+        padding: 1.5rem 1.25rem 4rem;
+    }
+}

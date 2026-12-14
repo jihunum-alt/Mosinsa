@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>주문 완료 | Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
+
+    <main class="order-page" th:with="paid=${order.status.name() == 'PAID'}">
+        <div class="order-head">
+            <p class="eyebrow" th:text="${paid} ? 'ORDER COMPLETE' : 'ORDER'">ORDER COMPLETE</p>
+            <h1 th:text="${paid} ? '주문이 완료됐어요' : '주문 내역'">주문이 완료됐어요</h1>
+            <p class="order-no">주문번호 <b th:text="${order.orderNo}">MS20261214153012-K7QX2P</b></p>
+        </div>
+
+        <div class="order-layout">
+            <section class="order-form">
+                <h2>주문 상품</h2>
+                <div class="order-product" th:each="item : ${order.items}">
+                    <div>
+                        <p class="order-product-name" th:text="${item.productName}">상품명</p>
+                        <p class="order-product-option"
+                           th:text="${item.optionText} + ' / ' + ${item.quantity} + '개 · ' + ${#numbers.formatInteger(item.lineAmount, 1, 'COMMA')} + '원'">M / 1개 · 29,000원</p>
+                    </div>
+                </div>
+
+                <h2>배송 정보</h2>
+                <dl class="order-info">
+                    <div><dt>받는 분</dt><dd th:text="${order.receiverName}">김민준</dd></div>
+                    <div><dt>연락처</dt><dd th:text="${order.receiverPhone}">010-1234-5678</dd></div>
+                    <div><dt>주소</dt><dd th:text="'(' + ${order.zipCode} + ') ' + ${order.address} + (${order.addressDetail} != null ? ' ' + ${order.addressDetail} : '')">(04524) 서울</dd></div>
+                    <div th:if="${order.deliveryMemo != null}"><dt>요청사항</dt><dd th:text="${order.deliveryMemo}">문 앞</dd></div>
+                </dl>
+            </section>
+
+            <aside class="order-summary">
+                <h2>결제 정보</h2>
+                <dl class="order-amounts">
+                    <div><dt>상품 금액</dt><dd th:text="${#numbers.formatInteger(order.productAmount, 1, 'COMMA')} + '원'">29,000원</dd></div>
+                    <div><dt>배송비</dt><dd th:text="${order.deliveryFee == 0 ? '무료' : #numbers.formatInteger(order.deliveryFee, 1, 'COMMA') + '원'}">3,000원</dd></div>
+                    <div class="is-total"><dt>결제 금액</dt><dd th:text="${#numbers.formatInteger(order.totalAmount, 1, 'COMMA')} + '원'">32,000원</dd></div>
+                </dl>
+                <dl class="order-info" th:if="${payment != null and payment.approvalNo != null}">
+                    <div><dt>카드</dt><dd th:text="${payment.cardCompany} + ' ' + ${payment.cardNumberMasked}">신한 4330****</dd></div>
+                    <div><dt>할부</dt><dd th:text="${payment.installmentMonths == 0 ? '일시불' : payment.installmentMonths + '개월'}">일시불</dd></div>
+                    <div><dt>승인번호</dt><dd th:text="${payment.approvalNo}">00000000</dd></div>
+                    <div><dt>결제 상태</dt><dd th:text="${payment.status.name() == 'PAID' ? '결제 완료' : (payment.status.name() == 'PARTIAL_CANCELED' ? '부분 취소' : (payment.status.name() == 'CANCELED' ? '전체 취소' : payment.status.name()))}">결제 완료</dd></div>
+                </dl>
+                <a th:if="${payment != null and payment.receiptUrl != null}" class="button order-receipt"
+                   th:href="${payment.receiptUrl}" target="_blank" rel="noopener noreferrer">카드 영수증 보기</a>
+                <a class="button primary order-pay" href="/product/list.do" th:href="@{/product/list.do}">쇼핑 계속하기</a>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+</body>
+</html>

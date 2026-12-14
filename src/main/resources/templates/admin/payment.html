@@ -13,6 +13,8 @@
                 <p>카드 결제 내역입니다. 카드번호는 PG사가 준 마스킹 번호만 보관합니다. 최신순 최대 200건까지 보여 줍니다.</p>
             </div>
 
+            <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+
             <div class="admin-stats">
                 <div class="admin-stat">
                     <span>결제 완료 건수</span><b th:text="${summary.paidCount}">0</b>
@@ -53,6 +55,7 @@
                             <th scope="col" class="num">취소 금액</th>
                             <th scope="col">상태</th>
                             <th scope="col">승인번호 / 실패 사유</th>
+                            <th scope="col">취소</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -78,9 +81,29 @@
                                 <span class="text-danger" th:if="${p.approvalNo == null and p.failMessage != null}" th:text="${p.failMessage}">한도 초과</span>
                                 <span class="muted" th:if="${p.approvalNo == null and p.failMessage == null}">-</span>
                             </td>
+                            <td>
+                                <!--/* 결제 완료 / 부분 취소만 취소 가능. 금액을 비우면 남은 금액 전부 취소 */-->
+                                <details class="admin-cancel" th:if="${p.status == 'PAID' or p.status == 'PARTIAL_CANCELED'}">
+                                    <summary class="admin-button is-small">취소</summary>
+                                    <form method="post" action="/admin/payment/cancel.do" th:action="@{/admin/payment/cancel.do}"
+                                          onsubmit="return confirm('토스페이먼츠에 결제 취소를 요청할까요? 되돌릴 수 없어요.');">
+                                        <input type="hidden" name="paymentId" th:value="${p.paymentId}">
+                                        <input type="hidden" name="requestId" th:value="${cancelRequestId}">
+                                        <label>취소 금액
+                                            <input type="number" name="amount" min="1" th:max="${p.amount - p.canceledAmount}"
+                                                   th:placeholder="'비우면 ' + ${#numbers.formatInteger(p.amount - p.canceledAmount, 1, 'COMMA')} + '원 전체'">
+                                        </label>
+                                        <label>사유
+                                            <input type="text" name="reason" maxlength="200" required placeholder="예: 고객 단순 변심">
+                                        </label>
+                                        <button type="submit" class="admin-button is-small is-danger">취소 요청</button>
+                                    </form>
+                                </details>
+                                <span class="muted" th:unless="${p.status == 'PAID' or p.status == 'PARTIAL_CANCELED'}">-</span>
+                            </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(payments)}">
-                            <td colspan="9" class="admin-empty">결제 내역이 없습니다.</td>
+                            <td colspan="10" class="admin-empty">결제 내역이 없습니다.</td>
                         </tr>
                     </tbody>
                 </table>
