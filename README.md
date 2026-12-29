@@ -8,7 +8,7 @@
 - 결제 금액을 주소창에서 100원으로 바꿔치기하면?
 - 관리자 권한을 뺏었는데 그 사람이 이미 로그인해 있으면?
 
-![주문서](docs/images/checkout.jpg)
+![상품 목록](docs/images/product-list.jpg)
 
 ## 할 수 있는 것
 
@@ -17,6 +17,8 @@
 - 카카오 주소 찾기로 주소를 넣고, 회원은 배송지를 3개까지 저장해 두고 골라 씁니다.
 - 토스페이먼츠 카드 결제 (테스트 모드)
 - 평일·주말 구분 없이 9시부터 18시까지 실시간 상담
+
+![주문서](docs/images/checkout.jpg)
 
 **관리자**
 - 상품 가격, 재고, 배송비 수정
@@ -107,7 +109,7 @@ docker run -d --name oracle -p 1521:1521 -e ORACLE_PASSWORD=원하는비밀번�
 4. `create_user_addresses.sql`
 5. `create_delivery_policy.sql`
 6. `insert_test_users.sql`
-7. `insert_ai_products.sql`, `insert_ai_products_2.sql`
+7. `insert_products.sql`
 
 **3. 쇼핑몰 켜기**
 
@@ -153,4 +155,6 @@ python3 -m venv .venv
 
 ---
 
-상품 사진은 AI로 만든 이미지이고 브랜드는 모두 가상입니다. 화면은 HTML5 UP의 Story 템플릿을 바탕으로 고쳤습니다. ([라이선스](src/main/resources/static/story/LICENSE.txt))
+브랜드와 상품 정보는 모두 지어낸 것입니다. 화면은 HTML5 UP의 Story 템플릿을 바탕으로 고쳤습니다. ([라이선스](src/main/resources/static/story/LICENSE.txt))
+
+상품 사진은 [Unsplash](https://unsplash.com/license)에서 가져왔습니다. 사진: [mockupbee](https://unsplash.com/photos/4rUYuwJ2vGw), [Ryan Hoffman](https://unsplash.com/photos/A7f7XRKgUWc), [Priscilla Luna Riguera](https://unsplash.com/photos/PbzOBFz8Ulc), [la crafter](https://unsplash.com/photos/JgDbCod2gg4), [Mediamodifier](https://unsplash.com/photos/kJXGTOY1wLQ), [Victoria Priessnitz](https://unsplash.com/photos/VsCBt8j-qg4), [tian dayong](https://unsplash.com/photos/9Pspyy5lEMw), [Jason Leung](https://unsplash.com/photos/qrgGtv2jgrY), [Nimble Made](https://unsplash.com/photos/hMMXhKSZk7k), [Vetrivel Viswanathar](https://unsplash.com/photos/LkR6zTayf-o), [TuanAnh Blue](https://unsplash.com/photos/h6PKsr0wDH4), [Nelson Ndongala](https://unsplash.com/photos/kU8e2jfaocU), [Bulbul Ahmed](https://unsplash.com/photos/J3-4aCOLOdg), [Shelter](https://unsplash.com/photos/xEraWP_ZRGU), [engin akyurt](https://unsplash.com/photos/Hd4nlxLgIbA)
