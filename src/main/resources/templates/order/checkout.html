@@ -1,12 +1,6 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>주문서 | Mosinsa</title>
-    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
-    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
-</head>
+<head th:replace="~{fragments/common :: head('주문서')}"></head>
 <body>
     <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
 
@@ -24,10 +18,31 @@
 
         <div class="order-layout" th:if="${checkout != null}" th:with="c=${checkout}">
             <!-- 왼쪽: 배송 정보 -->
-            <form class="order-form" id="order-form" autocomplete="on" novalidate
+            <form class="order-form" id="order-form" autocomplete="on" novalidate onsubmit="return false;"
                   th:attr="data-client-key=${tossClientKey}, data-product-id=${c.product().id},
                            data-size=${c.size()}, data-qty=${c.qty()}">
                 <h2>배송 정보</h2>
+                <!--/* 저장한 배송지 고르기 (회원만, 동작은 saved-address.js) */-->
+                <fieldset class="saved-addresses" th:if="${addresses != null and !addresses.isEmpty()}">
+                    <legend>저장한 배송지</legend>
+                    <div class="saved-address" th:each="a, s : ${addresses}">
+                        <input type="radio" name="savedAddress" th:id="'saved-' + ${a.id}" th:value="${a.id}" th:checked="${s.first}"
+                               th:attr="data-receivername=${a.receiverName}, data-receiverphone=${a.receiverPhone},
+                                        data-zipcode=${a.zipCode}, data-address=${a.address}, data-addressdetail=${a.addressDetail}">
+                        <label th:for="'saved-' + ${a.id}">
+                            <b th:text="${a.label}">집</b>
+                            <span th:text="${a.receiverName} + ' · (' + ${a.zipCode} + ') ' + ${a.address} + (${a.addressDetail} != null ? ' ' + ${a.addressDetail} : '')">김민준 · (04524) 서울</span>
+                        </label>
+                    </div>
+                    <div class="saved-address">
+                        <input type="radio" name="savedAddress" id="saved-direct" value="">
+                        <label for="saved-direct"><b>직접 입력</b></label>
+                    </div>
+                </fieldset>
+                <p class="order-note" th:if="${addresses != null and addresses.isEmpty()}">
+                    <a href="/my/info.do" th:href="@{/my/info.do}">내정보</a>에 배송지를 저장해 두면 다음부터 골라 쓸 수 있어요. (최대 3개)
+                </p>
+                <p class="order-note" th:if="${loginName == null}">비회원으로 주문하고 있어요. 로그인하면 저장한 배송지를 쓸 수 있어요.</p>
                 <div class="order-field">
                     <label for="receiverName">받는 분</label>
                     <input id="receiverName" name="receiverName" maxlength="50" required autocomplete="name" th:value="${buyerName}">
@@ -39,7 +54,10 @@
                 </div>
                 <div class="order-field is-zip">
                     <label for="zipCode">우편번호</label>
-                    <input id="zipCode" name="zipCode" maxlength="5" required inputmode="numeric" autocomplete="postal-code" placeholder="5자리">
+                    <div class="zip-row">
+                        <input id="zipCode" name="zipCode" maxlength="5" required inputmode="numeric" autocomplete="postal-code" placeholder="5자리">
+                        <button type="button" class="zip-search" onclick="fn_adreessearch()" id="search">주소 찾기</button>
+                    </div>
                 </div>
                 <div class="order-field">
                     <label for="address">주소</label>
@@ -75,12 +93,12 @@
                     </div>
                     <div class="is-total"><dt>결제 금액</dt><dd th:text="${#numbers.formatInteger(c.totalAmount(), 1, 'COMMA')} + '원'">32,000원</dd></div>
                 </dl>
-                <p class="order-note">5만 원 이상 무료배송 · 결제는 신용/체크카드만 가능해요</p>
+                <p class="order-note"><span th:text="${c.deliveryLabel()}">배송비 안내</span> · 결제는 신용/체크카드만 가능해요</p>
 
                 <p class="order-test-badge" th:if="${tossReady and tossTestMode}">
                     테스트 결제 모드 · 실제로 돈이 나가지 않아요
                 </p>
-                <p class="order-message is-error" th:unless="${tossReady}">
+                <p class="order-message is-error" th:unless="${tossReady}" th:text="${tossProblem}">
                     결제 설정(토스페이먼츠 키)이 아직 없어 결제할 수 없어요.
                 </p>
                 <p class="order-message" id="order-message" role="alert" aria-live="assertive"></p>
@@ -94,11 +112,14 @@
 
     <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
 
-    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
-    <!--/* 토스페이먼츠 결제창 SDK (v2) - https://docs.tosspayments.com/sdk/v2/js */-->
+    <!--/* 공통 CSS/스크립트는 fragments/common.html 에서 관리 */-->
+    <th:block th:replace="~{fragments/common :: scripts}"></th:block>
+    <th:block th:if="${checkout != null}">
+        <th:block th:replace="~{fragments/common :: postcode}"></th:block>
+        <script src="/story/assets/js/saved-address.js" th:src="@{/story/assets/js/saved-address.js}"></script>
+    </th:block>
     <th:block th:if="${checkout != null and tossReady}">
-        <script src="https://js.tosspayments.com/v2/standard"></script>
-        <script src="/story/assets/js/order.js" th:src="@{/story/assets/js/order.js}"></script>
+        <th:block th:replace="~{fragments/common :: tossPayments}"></th:block>
     </th:block>
 </body>
 </html>

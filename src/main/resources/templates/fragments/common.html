@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+    쇼핑몰 화면 공통 CSS / 스크립트 (관리자 화면은 fragments/admin.html)
+
+    사용법
+      <head th:replace="~{fragments/common :: head('주문서')}"></head>            제목 + 공통 CSS
+      <th:block th:replace="~{fragments/common :: scripts}"></th:block>          모든 화면 공통 (제이쿼리, 메뉴) - </body> 바로 위
+      <th:block th:replace="~{fragments/common :: storyScripts}"></th:block>     배너 효과를 쓰는 화면만 (포탈, 로그인)
+      <th:block th:replace="~{fragments/common :: postcode}"></th:block>         카카오 주소 찾기를 쓰는 화면만
+      <th:block th:replace="~{fragments/common :: tossPayments}"></th:block>     토스 결제창을 쓰는 화면만
+
+    순서: scripts 를 항상 먼저 (제이쿼리가 있어야 다른 스크립트에서 $ 를 쓸 수 있음)
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Mosinsa'">Mosinsa</title>
+    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
+    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
+    <noscript><link rel="stylesheet" href="/story/assets/css/noscript.css" th:href="@{/story/assets/css/noscript.css}"></noscript>
+</head>
+<body>
+
+<!-- 모든 화면 공통 -->
+<th:block th:fragment="scripts">
+    <script src="/story/assets/js/jquery.min.js" th:src="@{/story/assets/js/jquery.min.js}"></script>
+    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+</th:block>
+
+<!-- Story 템플릿의 배너 / 스크롤 효과 -->
+<th:block th:fragment="storyScripts">
+    <script src="/story/assets/js/jquery.scrolly.min.js" th:src="@{/story/assets/js/jquery.scrolly.min.js}"></script>
+    <script src="/story/assets/js/jquery.scrollex.min.js" th:src="@{/story/assets/js/jquery.scrollex.min.js}"></script>
+    <script src="/story/assets/js/browser.min.js" th:src="@{/story/assets/js/browser.min.js}"></script>
+    <script src="/story/assets/js/breakpoints.min.js" th:src="@{/story/assets/js/breakpoints.min.js}"></script>
+    <script src="/story/assets/js/util.js" th:src="@{/story/assets/js/util.js}"></script>
+    <script src="/story/assets/js/main.js" th:src="@{/story/assets/js/main.js}"></script>
+</th:block>
+
+<!-- 카카오 우편번호 서비스 (무료, 키 없음) - https://postcode.map.kakao.com/guide -->
+<th:block th:fragment="postcode">
+    <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/story/assets/js/address.js" th:src="@{/story/assets/js/address.js}"></script>
+</th:block>
+
+<!-- 토스페이먼츠 결제창 SDK (v2) - https://docs.tosspayments.com/sdk/v2/js -->
+<th:block th:fragment="tossPayments">
+    <script src="https://js.tosspayments.com/v2/standard"></script>
+    <script src="/story/assets/js/order.js" th:src="@{/story/assets/js/order.js}"></script>
+</th:block>
+
+</body>
+</html>

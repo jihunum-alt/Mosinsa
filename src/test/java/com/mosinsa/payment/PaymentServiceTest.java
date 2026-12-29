@@ -2,6 +2,7 @@ package com.mosinsa.payment;
 
 import com.mosinsa.order.DeliveryInfo;
 import com.mosinsa.order.OrderItem;
+import com.mosinsa.order.OrderOwner;
 import com.mosinsa.order.ShopOrder;
 import com.mosinsa.order.ShopOrderRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -55,14 +57,14 @@ class PaymentServiceTest {
     void approveConfirmsWithServerAmountAndRecords() {
         given(toss.confirm("pk_1", "MS1", 32000)).willReturn(APPROVED);
 
-        assertThat(service.approve(1L, "pk_1", "MS1", 32000)).isEqualTo("MS1");
+        assertThat(service.approve(OrderOwner.member(1L), "pk_1", "MS1", 32000)).isEqualTo("MS1");
         verify(recorder).markPaid(100L, 200L, APPROVED);
     }
 
     @Test
     void tamperedAmountIsNeverSentToToss() {
         // 주소의 amount 를 1원으로 바꿔 보냄
-        assertThatThrownBy(() -> service.approve(1L, "pk_1", "MS1", 1))
+        assertThatThrownBy(() -> service.approve(OrderOwner.member(1L), "pk_1", "MS1", 1))
                 .isInstanceOf(PaymentService.PaymentFailedException.class)
                 .hasMessageContaining("금액");
         verify(toss, never()).confirm(anyString(), anyString(), anyLong());
@@ -71,16 +73,37 @@ class PaymentServiceTest {
 
     @Test
     void otherUsersOrderCannotBeApproved() {
-        assertThatThrownBy(() -> service.approve(2L, "pk_1", "MS1", 32000))
+        assertThatThrownBy(() -> service.approve(OrderOwner.member(2L), "pk_1", "MS1", 32000))
                 .hasMessage("주문을 찾을 수 없습니다.");
         verify(toss, never()).confirm(anyString(), anyString(), anyLong());
+    }
+
+    @Test
+    void guestOrderCanBePaidOnlyFromItsOwnSession() {
+        ShopOrder guestOrder = new ShopOrder("MS2", null, 29000, 3000,
+                DeliveryInfo.of("비회원", "010-1111-0001", "04524", "서울", null, null));
+        ReflectionTestUtils.setField(guestOrder, "id", 100L);
+        given(orders.findByOrderNo("MS2")).willReturn(Optional.of(guestOrder));
+        given(toss.confirm("pk_2", "MS2", 32000)).willReturn(APPROVED);
+
+        // 주문번호를 알아도 다른 비회원 / 회원은 결제할 수 없음
+        assertThatThrownBy(() -> service.approve(OrderOwner.guest(Set.of("MS9")), "pk_2", "MS2", 32000))
+                .hasMessage("주문을 찾을 수 없습니다.");
+        assertThatThrownBy(() -> service.approve(OrderOwner.member(1L), "pk_2", "MS2", 32000))
+                .hasMessage("주문을 찾을 수 없습니다.");
+        verify(toss, never()).confirm(anyString(), anyString(), anyLong());
+
+        assertThat(service.approve(OrderOwner.guest(Set.of("MS2")), "pk_2", "MS2", 32000)).isEqualTo("MS2");
+        // 반대로 비회원이 회원 주문을 결제할 수도 없음
+        assertThatThrownBy(() -> service.approve(OrderOwner.guest(Set.of("MS2")), "pk_1", "MS1", 32000))
+                .hasMessage("주문을 찾을 수 없습니다.");
     }
 
     @Test
     void refreshAfterPaidDoesNotConfirmTwice() {
         payment.markPaid("pk_1", "신한", "4330****", 0, "0001", null, null);
 
-        assertThat(service.approve(1L, "pk_1", "MS1", 32000)).isEqualTo("MS1");
+        assertThat(service.approve(OrderOwner.member(1L), "pk_1", "MS1", 32000)).isEqualTo("MS1");
         verify(toss, never()).confirm(anyString(), anyString(), anyLong());
     }
 
@@ -89,7 +112,7 @@ class PaymentServiceTest {
         given(toss.confirm("pk_1", "MS1", 32000))
                 .willThrow(new TossPaymentException(403, "REJECT_CARD_COMPANY", "한도 초과"));
 
-        assertThatThrownBy(() -> service.approve(1L, "pk_1", "MS1", 32000)).hasMessage("한도 초과");
+        assertThatThrownBy(() -> service.approve(OrderOwner.member(1L), "pk_1", "MS1", 32000)).hasMessage("한도 초과");
         verify(recorder).markFailed(100L, 200L, "REJECT_CARD_COMPANY", "한도 초과");
     }
 
@@ -98,7 +121,7 @@ class PaymentServiceTest {
         given(toss.confirm("pk_1", "MS1", 32000)).willReturn(APPROVED);
         willThrow(new PaymentRecorder.OutOfStockException("반팔 티셔츠")).given(recorder).markPaid(100L, 200L, APPROVED);
 
-        assertThatThrownBy(() -> service.approve(1L, "pk_1", "MS1", 32000)).hasMessageContaining("재고가 부족");
+        assertThatThrownBy(() -> service.approve(OrderOwner.member(1L), "pk_1", "MS1", 32000)).hasMessageContaining("재고가 부족");
         verify(toss).cancel(eq("pk_1"), isNull(), anyString(), eq("out-of-stock-MS1"));
         verify(recorder).markFailed(eq(100L), eq(200L), eq("OUT_OF_STOCK"), anyString());
     }

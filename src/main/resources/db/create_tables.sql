@@ -8,6 +8,8 @@
 --   6. PAYMENTS       : 결제 (카드 전용, PG사 연동 전제)
 --   7. INQUIRIES      : 문의글 → create_inquiries.sql (이 파일 다음에 실행)
 --   8. CHAT_MESSAGES  : 실시간 상담 메시지 → create_chat_messages.sql (이 파일 다음에 실행)
+--   9. USER_ADDRESSES : 회원 배송지 → create_user_addresses.sql (이 파일 다음에 실행)
+--   10. DELIVERY_POLICY : 배송비 설정 → create_delivery_policy.sql (이 파일 다음에 실행)
 --
 -- 실행: mosinsa 계정으로 접속해서 이 파일 전체 실행 (DBeaver: Alt+X)
 -- =====================================================================
@@ -147,17 +149,17 @@ COMMENT ON COLUMN LOGIN_HISTORY.LOGIN_AT    IS '시도 일시';
 CREATE TABLE ORDERS (
     ORDER_ID          NUMBER GENERATED ALWAYS AS IDENTITY,
     ORDER_NO          VARCHAR2(30)    NOT NULL,
-    USER_ID           NUMBER          NOT NULL,
+    USER_ID           NUMBER,
     PRODUCT_AMOUNT    NUMBER(12)      NOT NULL,
     DELIVERY_FEE      NUMBER(12)      DEFAULT 0 NOT NULL,
     TOTAL_AMOUNT      NUMBER(12)      NOT NULL,
     STATUS            VARCHAR2(20)    DEFAULT 'PENDING' NOT NULL,
-    RECEIVER_NAME     VARCHAR2(50)    NOT NULL,
+    RECEIVER_NAME     VARCHAR2(50 CHAR)    NOT NULL,
     RECEIVER_PHONE    VARCHAR2(20)    NOT NULL,
     ZIP_CODE          VARCHAR2(10)    NOT NULL,
-    ADDRESS           VARCHAR2(200)   NOT NULL,
-    ADDRESS_DETAIL    VARCHAR2(200),
-    DELIVERY_MEMO     VARCHAR2(200),
+    ADDRESS           VARCHAR2(200 CHAR) NOT NULL,
+    ADDRESS_DETAIL    VARCHAR2(200 CHAR),
+    DELIVERY_MEMO     VARCHAR2(200 CHAR),
     ORDERED_AT        TIMESTAMP       DEFAULT SYSTIMESTAMP NOT NULL,
     UPDATED_AT        TIMESTAMP       DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT PK_ORDERS          PRIMARY KEY (ORDER_ID),
@@ -174,7 +176,7 @@ CREATE INDEX IX_ORDERS_USER ON ORDERS (USER_ID, ORDERED_AT);
 COMMENT ON TABLE  ORDERS                IS '주문';
 COMMENT ON COLUMN ORDERS.ORDER_ID       IS '주문 번호 (자동 증가, 내부용)';
 COMMENT ON COLUMN ORDERS.ORDER_NO       IS '주문번호 (화면/PG사 전달용)';
-COMMENT ON COLUMN ORDERS.USER_ID        IS '주문한 회원 번호';
+COMMENT ON COLUMN ORDERS.USER_ID        IS '주문한 회원 번호 (비회원 주문이면 NULL)';
 COMMENT ON COLUMN ORDERS.PRODUCT_AMOUNT IS '상품 금액 합계 (원)';
 COMMENT ON COLUMN ORDERS.DELIVERY_FEE   IS '배송비 (원)';
 COMMENT ON COLUMN ORDERS.TOTAL_AMOUNT   IS '최종 결제 금액 (상품 금액 + 배송비)';

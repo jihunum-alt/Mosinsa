@@ -428,6 +428,10 @@ a.admin-stat:hover {
     width: 5.5rem;
 }
 
+.admin-inline-form.is-price input {
+    width: 7rem;
+}
+
 /* 브라우저 정보는 길어서 한 줄로 자름 (마우스를 올리면 전체가 보임) */
 .admin-ua {
     color: var(--muted);

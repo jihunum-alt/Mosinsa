@@ -149,6 +149,16 @@ public final class GuestPolicy {
         return current;
     }
 
+    /**
+     * 비회원이 주문을 만들면 "예"를 누른 것과 같게 봄 (결제 도중에 확인 창이 뜨지 않게)
+     *   30분 제한은 늘어나지 않음
+     */
+    public void keepUsing(HttpSession session) {
+        if (status(session).canUse()) {
+            session.setAttribute(ATTR_CONFIRMED_AT, clock.millis());
+        }
+    }
+
     /** 밀리초 → 초 (올림: 0.2초 남았으면 1초로) */
     private static long seconds(long millis) {
         return Math.max(0, (millis + 999) / 1000);

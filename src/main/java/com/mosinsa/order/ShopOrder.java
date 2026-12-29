@@ -34,7 +34,8 @@ public class ShopOrder {
     @Column(name = "ORDER_NO", nullable = false, unique = true, length = 30)
     private String orderNo;
 
-    @Column(name = "USER_ID", nullable = false)
+    /** 주문한 회원 번호 (비회원 주문이면 null) */
+    @Column(name = "USER_ID")
     private Long userId;
 
     @Column(name = "PRODUCT_AMOUNT", nullable = false)

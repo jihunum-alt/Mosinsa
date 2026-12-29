@@ -22,7 +22,13 @@ class OrderServiceTest {
     ProductRepository products = mock(ProductRepository.class);
     ShopOrderRepository orders = mock(ShopOrderRepository.class);
     PaymentRepository payments = mock(PaymentRepository.class);
-    OrderService service = new OrderService(products, orders, payments);
+    DeliveryPolicyService delivery = mock(DeliveryPolicyService.class);
+    OrderService service = new OrderService(products, orders, payments, delivery);
+
+    @org.junit.jupiter.api.BeforeEach
+    void deliveryPolicy() {
+        given(delivery.current()).willReturn(new DeliveryPolicy(3000, 50000, 6000));
+    }
 
     static Product product(long id, long price, Long sale, int stock, Product.Status status, Category category) {
         Product p = new Product("오버핏 반팔", "DAILY NOTE", category, price, sale, stock, null, status);
@@ -43,6 +49,11 @@ class OrderServiceTest {
 
         OrderService.Checkout four = service.checkout(1L, "M", 4);           // 59,600원 → 무료배송
         assertThat(four.deliveryFee()).isZero();
+
+        // 관리자가 배송비를 바꾸면 다음 주문부터 바로 적용
+        given(delivery.current()).willReturn(new DeliveryPolicy(2500, 20000, 5000));
+        assertThat(service.checkout(1L, "M", 1).deliveryFee()).isEqualTo(2500);
+        assertThat(service.checkout(1L, "M", 2).deliveryFee()).isZero();
     }
 
     @Test

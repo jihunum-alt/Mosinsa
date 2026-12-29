@@ -28,6 +28,8 @@ public class SiteWebConfig implements WebMvcConfigurer {
                         "/guest/**",                       // 비로그인 시작 / 연장 / 종료 (GuestCon 이 직접 검사)
                         "/admin", "/admin/**",             // 관리자 (AdminInterceptor 가 따로 검사)
                         "/ws/**", "/chat/token.do",        // 상담 (각자 로그인 검사)
+                        // 결제창에서 돌아오는 주소: 결제하는 사이 30분이 지나도 결제를 끝낼 수 있게 (각 컨트롤러가 내 주문인지 직접 검사)
+                        "/payment/success.do", "/payment/fail.do", "/order/complete.do",
                         "/story/**", "/images/**", "/favicon.ico",   // CSS, JS, 이미지
                         "/error");
     }

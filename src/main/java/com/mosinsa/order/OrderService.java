@@ -21,7 +21,7 @@ import java.util.Optional;
  * 주문 만들기 ("바로 구매" → 주문서 → 결제하기 직전까지)
  *
  *   금액은 항상 서버가 DB 상품 가격으로 계산함 (화면에서 보낸 금액은 쓰지 않음)
- *   배송비: 상품 금액 50,000원 이상 무료, 아니면 3,000원
+ *   배송비도 DB(DELIVERY_POLICY)에서 읽음. 관리자 화면에서 바꿀 수 있음
  */
 @Service
 public class OrderService {
@@ -30,8 +30,6 @@ public class OrderService {
 
     public static final int MIN_QTY = 1;
     public static final int MAX_QTY = 10;
-    public static final long FREE_DELIVERY_OVER = 50_000;
-    public static final long DELIVERY_FEE = 3_000;
 
     private static final DateTimeFormatter ORDER_NO_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final String ORDER_NO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -39,18 +37,20 @@ public class OrderService {
 
     /** 주문서에 보여 줄 내용 */
     public record Checkout(Product product, String size, int qty, long unitPrice, long productAmount,
-                           long deliveryFee, long totalAmount) {
+                           long deliveryFee, long totalAmount, String deliveryLabel) {
     }
 
     private final ProductRepository productRepository;
     private final ShopOrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
+    private final DeliveryPolicyService deliveryPolicyService;
 
     public OrderService(ProductRepository productRepository, ShopOrderRepository orderRepository,
-                        PaymentRepository paymentRepository) {
+                        PaymentRepository paymentRepository, DeliveryPolicyService deliveryPolicyService) {
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
+        this.deliveryPolicyService = deliveryPolicyService;
     }
 
     /** 상품 종류별 고를 수 있는 사이즈 (상세 페이지와 같음) */
@@ -82,15 +82,17 @@ public class OrderService {
         }
         long unitPrice = product.getFinalPrice();
         long productAmount = unitPrice * qty;
-        long deliveryFee = productAmount >= FREE_DELIVERY_OVER ? 0 : DELIVERY_FEE;
-        return new Checkout(product, size, qty, unitPrice, productAmount, deliveryFee, productAmount + deliveryFee);
+        DeliveryPolicy policy = deliveryPolicyService.current();
+        long deliveryFee = policy.feeFor(productAmount);
+        return new Checkout(product, size, qty, unitPrice, productAmount, deliveryFee, productAmount + deliveryFee,
+                policy.getLabel());
     }
 
     /**
      * 주문 만들기: ORDERS(결제 대기) + ORDER_ITEMS + PAYMENTS(READY)
      *   이 주문번호와 금액을 서버에 먼저 저장해 두고, 결제 승인 때 비교함 (금액 조작 방지)
      */
-    @Transactional
+    @Transactional   // userId 가 null 이면 비회원 주문
     public ShopOrder createOrder(Long userId, Long productId, String size, int qty, DeliveryInfo delivery) {
         delivery.validate();
         Checkout c = checkout(productId, size, qty);
@@ -106,11 +108,11 @@ public class OrderService {
 
     /** 내 주문만 조회 (다른 사람 주문번호를 넣어도 못 봄) */
     @Transactional(readOnly = true)
-    public Optional<ShopOrder> findMyOrder(Long userId, String orderNo) {
-        if (userId == null || orderNo == null) {
+    public Optional<ShopOrder> findMyOrder(OrderOwner owner, String orderNo) {
+        if (orderNo == null) {
             return Optional.empty();
         }
-        return orderRepository.findByOrderNo(orderNo).filter(o -> o.getUserId().equals(userId));
+        return orderRepository.findByOrderNo(orderNo).filter(owner::owns);
     }
 
     /** 예: MS20261214153012-K7QX2P (토스 주문번호 규칙: 영문·숫자·-·_ 6~64자) */

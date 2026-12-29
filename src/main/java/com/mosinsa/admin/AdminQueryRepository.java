@@ -50,12 +50,12 @@ public class AdminQueryRepository {
     /** status 가 null 이면 전체 */
     public List<PaymentRow> findPayments(String status) {
         String sql = """
-                SELECT p.PAYMENT_ID, o.ORDER_NO, u.LOGIN_ID, u.NAME AS USER_NAME,
-                       p.AMOUNT, p.STATUS, p.CARD_COMPANY, p.CARD_NUMBER_MASKED, p.INSTALLMENT_MONTHS,
+                SELECT p.PAYMENT_ID, o.ORDER_NO, NVL(u.LOGIN_ID, '비회원') AS LOGIN_ID,
+                       NVL(u.NAME, o.RECEIVER_NAME) AS USER_NAME, p.AMOUNT, p.STATUS, p.CARD_COMPANY, p.CARD_NUMBER_MASKED, p.INSTALLMENT_MONTHS,
                        p.APPROVAL_NO, p.APPROVED_AT, p.CANCELED_AMOUNT, p.FAIL_MESSAGE, p.CREATED_AT
                   FROM PAYMENTS p
                   JOIN ORDERS o ON o.ORDER_ID = p.ORDER_ID
-                  JOIN USERS  u ON u.USER_ID  = o.USER_ID
+                  LEFT JOIN USERS u ON u.USER_ID = o.USER_ID   -- 비회원 주문도 나오게 LEFT JOIN
                  WHERE (:status IS NULL OR p.STATUS = :status)
                  ORDER BY p.CREATED_AT DESC, p.PAYMENT_ID DESC
                  FETCH FIRST :maxRows ROWS ONLY

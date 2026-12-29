@@ -1,5 +1,6 @@
 package com.mosinsa.payment;
 
+import com.mosinsa.order.OrderOwner;
 import com.mosinsa.order.ShopOrder;
 import com.mosinsa.order.ShopOrderRepository;
 import org.slf4j.Logger;
@@ -54,9 +55,9 @@ public class PaymentService {
      * @return 주문번호 (완료 화면으로 이동할 때 사용)
      * @throws PaymentFailedException 승인하지 못함
      */
-    public String approve(Long userId, String paymentKey, String orderNo, long amount) {
+    public String approve(OrderOwner owner, String paymentKey, String orderNo, long amount) {
         ShopOrder order = orderRepository.findByOrderNo(orderNo)
-                .filter(o -> o.getUserId().equals(userId))
+                .filter(owner::owns)
                 .orElseThrow(() -> new PaymentFailedException(orderNo, "주문을 찾을 수 없습니다."));
         Payment payment = paymentRepository.findFirstByOrderIdOrderByIdDesc(order.getId())
                 .orElseThrow(() -> new PaymentFailedException(orderNo, "결제 정보를 찾을 수 없습니다."));
@@ -76,7 +77,7 @@ public class PaymentService {
         // 금액 확인: 브라우저 주소의 amount 는 조작할 수 있으므로 DB 금액과 반드시 비교
         if (amount != order.getTotalAmount()) {
             securityLog.warn("[결제 금액 불일치] 주문 {} | 주문 금액 {} | 요청 금액 {} | userId={}",
-                    orderNo, order.getTotalAmount(), amount, userId);
+                    orderNo, order.getTotalAmount(), amount, order.getUserId());
             recorder.markFailed(order.getId(), payment.getId(), "AMOUNT_MISMATCH", "결제 금액이 주문 금액과 다릅니다.");
             throw new PaymentFailedException(orderNo, "결제 금액이 주문 금액과 달라 결제를 진행하지 않았습니다.");
         }
@@ -112,9 +113,9 @@ public class PaymentService {
     }
 
     /** 결제창에서 실패/취소하고 돌아온 경우 (failUrl) */
-    public void fail(Long userId, String orderNo, String code, String message) {
+    public void fail(OrderOwner owner, String orderNo, String code, String message) {
         orderRepository.findByOrderNo(orderNo)
-                .filter(o -> o.getUserId().equals(userId))
+                .filter(owner::owns)
                 .ifPresent(order -> paymentRepository.findFirstByOrderIdOrderByIdDesc(order.getId())
                         .ifPresent(p -> recorder.markFailed(order.getId(), p.getId(), code, message)));
     }

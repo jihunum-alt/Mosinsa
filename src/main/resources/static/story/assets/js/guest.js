@@ -61,7 +61,7 @@
 
     /** 끝내기: 폼으로 보내서 서버가 세션을 끊고 로그인 화면으로 보냄 */
     function end(reason) {
-        if (ending) return;
+        if (ending || window.mosinsaPaying) return;   // 결제창이 떠 있으면 결제가 끝날 때까지 기다림 (order.js)
         ending = true;
         clearTimeout(promptTimer);
         clearInterval(answerTimer);

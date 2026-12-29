@@ -1,6 +1,9 @@
 package com.mosinsa.controller;
 
+import com.mosinsa.address.AddressService;
+import com.mosinsa.guest.GuestPolicy;
 import com.mosinsa.order.DeliveryInfo;
+import com.mosinsa.order.OrderOwner;
 import com.mosinsa.order.OrderService;
 import com.mosinsa.order.ShopOrder;
 import com.mosinsa.payment.PaymentRepository;
@@ -19,11 +22,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * 주문 (로그인한 회원만, 비로그인은 둘러보기만)
+ * 주문 (회원, 비회원 모두 가능)
+ *   비회원 주문은 USER_ID 없이 저장하고, 주문번호를 세션에 기억해 둠 → 그 브라우저에서만 볼 수 있음
  *
  *   GET  /order/checkout.do?productId=&size=&qty=  : 주문서 (상세 페이지 "바로 구매")
  *   POST /order/create.do                          : 주문 만들기 → 결제창에 넘길 값 (JSON)
@@ -33,16 +39,21 @@ import java.util.Map;
 @RequestMapping("/order")
 public class OrderCon {
 
+    /** 세션 키: 이 브라우저에서 비회원으로 만든 주문번호들 (Set) */
+    static final String SESSION_GUEST_ORDERS = "guestOrderNos";
+
     private final OrderService orderService;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+    private final AddressService addressService;
     private final TossProperties toss;
 
     public OrderCon(OrderService orderService, PaymentRepository paymentRepository,
-                    UserRepository userRepository, TossProperties toss) {
+                    UserRepository userRepository, AddressService addressService, TossProperties toss) {
         this.orderService = orderService;
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
+        this.addressService = addressService;
         this.toss = toss;
     }
 
@@ -51,23 +62,38 @@ public class OrderCon {
         return session != null && session.getAttribute(LoginCon.SESSION_USER_ID) instanceof Long id ? id : null;
     }
 
+    /** 지금 접속한 사람 (회원 번호 + 비회원으로 만든 주문번호들) */
+    @SuppressWarnings("unchecked")
+    static OrderOwner owner(HttpSession session) {
+        Set<String> orderNos = session.getAttribute(SESSION_GUEST_ORDERS) instanceof Set<?> s ? (Set<String>) s : Set.of();
+        return new OrderOwner(loginUserId(session), orderNos);
+    }
+
+    /** 비회원 주문번호를 세션에 기억 (새 Set 을 만들어 바꿔 넣음 → 동시에 읽어도 안전) */
+    private static void rememberGuestOrder(HttpSession session, String orderNo) {
+        Set<String> orderNos = new HashSet<>(owner(session).guestOrderNos());
+        orderNos.add(orderNo);
+        session.setAttribute(SESSION_GUEST_ORDERS, orderNos);
+    }
+
     @GetMapping("/checkout.do")
     public String checkout(@RequestParam(value = "productId", required = false) Long productId,
                            @RequestParam(value = "size", required = false) String size,
                            @RequestParam(value = "qty", defaultValue = "1") int qty,
                            HttpSession session, Model model) {
         Long userId = loginUserId(session);
-        if (userId == null) {
-            return "redirect:/login.do?guest=order";
-        }
         try {
             model.addAttribute("checkout", orderService.checkout(productId, size, qty));
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
         }
         model.addAttribute("buyerName", session.getAttribute(LoginCon.SESSION_USER_NAME));
+        if (userId != null) {
+            model.addAttribute("addresses", addressService.list(userId));   // 저장해 둔 배송지 (최대 3개)
+        }
         model.addAttribute("tossClientKey", toss.clientKey());
         model.addAttribute("tossReady", toss.isConfigured());
+        model.addAttribute("tossProblem", toss.problem());
         model.addAttribute("tossTestMode", toss.isTestMode());
         return "order/checkout";
     }
@@ -86,22 +112,23 @@ public class OrderCon {
                                                       @RequestParam(value = "deliveryMemo", required = false) String deliveryMemo,
                                                       HttpSession session) {
         Long userId = loginUserId(session);
-        if (userId == null) {
-            return error(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
-        }
         if (!toss.isConfigured()) {
-            return error(HttpStatus.SERVICE_UNAVAILABLE, "결제 설정(토스페이먼츠 키)이 아직 없습니다. .env 를 확인해 주세요.");
+            return error(HttpStatus.SERVICE_UNAVAILABLE, toss.problem());
         }
         try {
             ShopOrder order = orderService.createOrder(userId, productId, size, qty,
                     DeliveryInfo.of(receiverName, receiverPhone, zipCode, address, addressDetail, deliveryMemo));
-            User user = userRepository.findById(userId).orElse(null);
+            User user = userId == null ? null : userRepository.findById(userId).orElse(null);
+            if (userId == null) {
+                rememberGuestOrder(session, order.getOrderNo());
+                GuestPolicy.SYSTEM.keepUsing(session);   // 결제 도중에 "계속 이용하시겠습니까?"가 뜨지 않게
+            }
 
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("orderNo", order.getOrderNo());
             body.put("orderName", order.orderName());
             body.put("amount", order.getTotalAmount());
-            body.put("customerName", user == null ? null : user.getName());
+            body.put("customerName", user == null ? order.getReceiverName() : user.getName());
             body.put("customerEmail", user == null ? null : user.getEmail());
             return ResponseEntity.ok(body);
         } catch (IllegalArgumentException e) {
@@ -112,11 +139,11 @@ public class OrderCon {
     @GetMapping("/complete.do")
     public String complete(@RequestParam(value = "orderNo", required = false) String orderNo,
                            HttpSession session, Model model) {
-        Long userId = loginUserId(session);
-        if (userId == null) {
-            return "redirect:/login.do?guest=order";
+        OrderOwner owner = owner(session);
+        if (owner.isNobody()) {
+            return "redirect:/login.do?guest=payment";
         }
-        ShopOrder order = orderService.findMyOrder(userId, orderNo)
+        ShopOrder order = orderService.findMyOrder(owner, orderNo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."));
         model.addAttribute("order", order);
         model.addAttribute("payment", paymentRepository.findFirstByOrderIdOrderByIdDesc(order.getId()).orElse(null));

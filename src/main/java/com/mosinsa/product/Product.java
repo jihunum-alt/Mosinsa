@@ -10,12 +10,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import java.time.LocalDateTime;
 
 /**
  * 상품 (PRODUCTS 테이블)
  */
 @Entity
+@DynamicUpdate   // 바뀐 컬럼만 UPDATE → 가격을 고치는 사이 주문으로 줄어든 재고를 덮어쓰지 않음
 @Table(name = "PRODUCTS")
 public class Product {
 
@@ -64,6 +67,9 @@ public class Product {
     /** 관리자 화면에서 입력할 수 있는 재고 최대값 */
     public static final int MAX_STOCK_QTY = 999_999;
 
+    /** 관리자 화면에서 입력할 수 있는 가격 최대값 (원) */
+    public static final long MAX_PRICE = 99_999_999;
+
     protected Product() {
     }
 
@@ -94,6 +100,22 @@ public class Product {
             throw new IllegalArgumentException("재고는 0 ~ " + MAX_STOCK_QTY + " 사이로 입력하세요.");
         }
         this.stockQty = stockQty;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /**
+     * 가격 변경
+     * @param salePrice 할인가 (null 이면 할인 안 함)
+     */
+    public void changePrice(long price, Long salePrice) {
+        if (price < 1 || price > MAX_PRICE) {
+            throw new IllegalArgumentException("정가는 1 ~ " + MAX_PRICE + "원 사이로 입력하세요.");
+        }
+        if (salePrice != null && (salePrice < 1 || salePrice >= price)) {
+            throw new IllegalArgumentException("할인가는 1원 이상, 정가보다 낮게 입력하세요. (할인하지 않으면 비워 두세요)");
+        }
+        this.price = price;
+        this.salePrice = salePrice;
         this.updatedAt = LocalDateTime.now();
     }
 

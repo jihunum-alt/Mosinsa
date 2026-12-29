@@ -2,6 +2,7 @@ package com.mosinsa.controller;
 
 import com.mosinsa.admin.AdminService;
 import com.mosinsa.admin.AdminService.StockFilter;
+import com.mosinsa.order.DeliveryPolicyService;
 import com.mosinsa.payment.Payment;
 import com.mosinsa.payment.PaymentService;
 import com.mosinsa.product.Category;
@@ -25,6 +26,8 @@ import java.util.Set;
  *
  *   GET  /admin/product.do          : 상품 재고
  *   POST /admin/product/stock.do    : 재고 수정
+ *   POST /admin/product/price.do    : 가격(정가/할인가) 수정
+ *   POST /admin/delivery.do         : 배송비 수정
  *   GET  /admin/payment.do          : 결제 내역
  *   POST /admin/payment/cancel.do   : 결제 취소 (토스페이먼츠 전체/부분 취소)
  *   GET  /admin/login-history.do    : 유저 접속 (로그인 이력)
@@ -42,10 +45,13 @@ public class AdminCon {
 
     private final AdminService adminService;
     private final PaymentService paymentService;
+    private final DeliveryPolicyService deliveryPolicyService;
 
-    public AdminCon(AdminService adminService, PaymentService paymentService) {
+    public AdminCon(AdminService adminService, PaymentService paymentService,
+                    DeliveryPolicyService deliveryPolicyService) {
         this.adminService = adminService;
         this.paymentService = paymentService;
+        this.deliveryPolicyService = deliveryPolicyService;
     }
 
     /** /admin 으로 들어오면 첫 메뉴(상품 재고)로 */
@@ -71,7 +77,9 @@ public class AdminCon {
         model.addAttribute("stock", stock.name());
         model.addAttribute("q", keyword == null ? "" : keyword.trim());
         model.addAttribute("lowStockLimit", AdminService.LOW_STOCK_LIMIT);
+        model.addAttribute("maxPrice", Product.MAX_PRICE);
         model.addAttribute("maxStockQty", Product.MAX_STOCK_QTY);
+        model.addAttribute("delivery", deliveryPolicyService.current());
         model.addAttribute("menu", "product");
         return "admin/product";
     }
@@ -92,7 +100,51 @@ public class AdminCon {
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
-        // 보고 있던 필터 그대로 목록으로 돌아감
+        return backToProducts(category, stock, q, redirect);
+    }
+
+    /** 가격 수정 (할인가를 비우면 할인 안 함) */
+    @PostMapping("/product/price.do")
+    public String updatePrice(@RequestParam("id") long productId,
+                              @RequestParam(value = "price", required = false) Long price,
+                              @RequestParam(value = "salePrice", required = false) Long salePrice,
+                              @RequestParam(value = "category", required = false) String category,
+                              @RequestParam(value = "stock", required = false) String stock,
+                              @RequestParam(value = "q", required = false) String q,
+                              RedirectAttributes redirect) {
+        try {
+            if (price == null) {
+                throw new IllegalArgumentException("정가를 입력하세요.");
+            }
+            String name = adminService.updatePrice(productId, price, salePrice);
+            redirect.addFlashAttribute("message", "'" + name + "' 가격을 "
+                    + String.format("%,d원", salePrice == null ? price : salePrice) + "으로 수정했습니다.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return backToProducts(category, stock, q, redirect);
+    }
+
+    /** 배송비 수정 */
+    @PostMapping("/delivery.do")
+    public String updateDelivery(@RequestParam(value = "fee", required = false) Long fee,
+                                 @RequestParam(value = "freeOver", required = false) Long freeOver,
+                                 @RequestParam(value = "returnFee", required = false) Long returnFee,
+                                 RedirectAttributes redirect) {
+        try {
+            if (fee == null || freeOver == null || returnFee == null) {
+                throw new IllegalArgumentException("배송비 금액을 모두 입력하세요.");
+            }
+            deliveryPolicyService.update(fee, freeOver, returnFee);
+            redirect.addFlashAttribute("message", "배송비를 수정했습니다.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/product.do";
+    }
+
+    /** 보고 있던 필터 그대로 목록으로 돌아감 */
+    private static String backToProducts(String category, String stock, String q, RedirectAttributes redirect) {
         redirect.addAttribute("category", category);
         redirect.addAttribute("stock", stock);
         redirect.addAttribute("q", q);

@@ -98,4 +98,18 @@ class AdminServiceTest {
 
         assertThatThrownBy(() -> service.unlockUser(1L)).hasMessage("잠긴 계정이 아닙니다.");
     }
+
+    @Test
+    void updatePriceValidatesAndSaves() {
+        given(productRepository.findById(1L)).willReturn(java.util.Optional.of(shirt));
+        service.updatePrice(1L, 30000, 25000L);
+        assertThat(shirt.getFinalPrice()).isEqualTo(25000);
+        service.updatePrice(1L, 30000, null);
+        assertThat(shirt.isOnSale()).isFalse();
+
+        assertThatThrownBy(() -> service.updatePrice(1L, 0, null)).hasMessageContaining("정가는");
+        assertThatThrownBy(() -> service.updatePrice(1L, 30000, 30000L)).hasMessageContaining("정가보다 낮게");
+        assertThatThrownBy(() -> service.updatePrice(1L, 30000, 0L)).hasMessageContaining("할인가는");
+        assertThat(shirt.getPrice()).isEqualTo(30000);   // 잘못된 값이면 그대로
+    }
 }

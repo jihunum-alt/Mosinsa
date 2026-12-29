@@ -1626,6 +1626,37 @@ body.is-guest-modal-open {
     max-width: 9rem;
 }
 
+/* 우편번호 칸 + "주소 찾기" 버튼 */
+.zip-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.order-field .zip-search {
+    background: #191817;
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: none;
+    color: #fff !important;
+    cursor: pointer;
+    flex: 0 0 auto;
+    font-size: 0.82rem;
+    font-weight: 700;
+    height: 2.8rem;
+    letter-spacing: 0;
+    line-height: 1;
+    padding: 0 1.1rem;
+}
+
+.order-field .zip-search:hover {
+    background: #a65c49;
+}
+
+.order-field .zip-search:focus-visible {
+    outline: 2px solid #a65c49;
+    outline-offset: 2px;
+}
+
 .order-summary {
     background: #faf8f7;
     border: 1px solid #eee9e5;
@@ -1794,4 +1825,133 @@ body.is-guest-modal-open {
     .order-page {
         padding: 1.5rem 1.25rem 4rem;
     }
+}
+
+/* ---------------------------------------------------------------
+   내정보 (templates/my/info.html) / 주문서의 저장한 배송지
+   --------------------------------------------------------------- */
+.my-section {
+    border-top: 1px solid #eee9e5;
+    max-width: 40rem;
+    padding: 1.8rem 0;
+}
+
+.my-section h2 small {
+    color: #a65c49;
+    font-size: 0.85rem;
+}
+
+.my-notice {
+    background: #f1f6ef;
+    border-radius: 0.5rem;
+    color: #35602b;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0 0 1.2rem;
+    padding: 0.7rem 0.9rem;
+}
+
+.my-notice.is-error {
+    background: #fdf0ee;
+    color: #c0392b;
+}
+
+.my-empty {
+    background: #faf8f7;
+    border-radius: 0.5rem;
+    color: #77706d;
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+    padding: 1rem;
+}
+
+.my-addresses {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.my-addresses li {
+    align-items: center;
+    border: 1px solid #eee9e5;
+    border-radius: 0.7rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    padding: 0.9rem 1rem;
+}
+
+.my-addresses p {
+    color: #77706d;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-addresses .address-label {
+    color: #191817;
+    font-weight: 700;
+}
+
+.my-addresses form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.my-addresses .address-delete {
+    background: #fff;
+    border: 1px solid #ddd2cc;
+    border-radius: 0.4rem;
+    box-shadow: none;
+    color: #77706d !important;
+    font-size: 0.78rem;
+    height: 2.2rem;
+    letter-spacing: 0;
+    line-height: 1;
+    padding: 0 0.8rem;
+}
+
+.my-addresses .address-delete:hover {
+    border-color: #c0392b;
+    color: #c0392b !important;
+}
+
+.my-address-form {
+    margin-top: 1.8rem;
+}
+
+.saved-addresses {
+    border: 0;
+    margin: 0 0 1.4rem;
+    padding: 0;
+}
+
+.saved-addresses legend {
+    color: #3d3937;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.saved-address label {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 0 0 0.6rem;
+    overflow-wrap: anywhere;
+}
+
+.saved-address label b {
+    color: #191817;
+    margin-right: 0.4rem;
+}
+
+.saved-address label span {
+    color: #77706d;
+}
+
+.saved-address + .saved-address {
+    margin-top: 0.7rem;
 }

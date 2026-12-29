@@ -1,12 +1,6 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${product.name} + ' | Mosinsa'">상품 상세 | Mosinsa</title>
-    <link rel="stylesheet" href="/story/assets/css/main.css" th:href="@{/story/assets/css/main.css}">
-    <link rel="stylesheet" href="/story/assets/css/mosinsa.css" th:href="@{/story/assets/css/mosinsa.css}">
-</head>
+<head th:replace="~{fragments/common :: head(${product.name})}"></head>
 <body>
     <th:block th:replace="~{fragments/header :: header('/portal/portal.do#discover')}"></th:block>
 
@@ -45,7 +39,7 @@
                 </div>
 
                 <dl class="detail-meta">
-                    <div><dt>배송</dt><dd>무료배송 · 평일 오후 2시 이전 주문 시 당일 출고</dd></div>
+                    <div><dt>배송</dt><dd><span th:text="${delivery.label}">배송비 안내</span> · 평일 오후 2시 이전 주문 시 당일 출고</dd></div>
                     <div><dt>적립</dt><dd th:text="'최대 ' + ${#numbers.formatInteger(product.finalPrice / 100, 1, 'COMMA')} + '원 (1%)'">890원</dd></div>
                 </dl>
 
@@ -138,8 +132,8 @@
         <section class="detail-section" id="detail-delivery">
             <h2>배송 · 교환 · 반품</h2>
             <dl class="policy-list">
-                <div><dt>배송</dt><dd>전 상품 무료배송입니다. 평일 오후 2시 이전 결제 완료 시 당일 출고되며, 출고 후 1~3일 내 받아보실 수 있습니다. (도서산간 지역은 추가 기간이 걸릴 수 있습니다)</dd></div>
-                <div><dt>교환 · 반품</dt><dd>상품 수령 후 7일 이내 신청할 수 있습니다. 단순 변심에 의한 교환·반품은 왕복 배송비 6,000원이 부과됩니다.</dd></div>
+                <div><dt>배송</dt><dd><span th:text="${delivery.label}">배송비 안내</span>. 평일 오후 2시 이전 결제 완료 시 당일 출고되며, 출고 후 1~3일 내 받아보실 수 있습니다. (도서산간 지역은 추가 기간이 걸릴 수 있습니다)</dd></div>
+                <div><dt>교환 · 반품</dt><dd>상품 수령 후 7일 이내 신청할 수 있습니다. 단순 변심에 의한 교환·반품은 왕복 배송비 <span th:text="${#numbers.formatInteger(delivery.returnFee, 1, 'COMMA')} + '원'">0원</span>이 부과됩니다.</dd></div>
                 <div><dt>불가 사유</dt><dd>착용 흔적, 세탁, 오염, 택 제거 등으로 상품 가치가 떨어진 경우 교환·반품이 어렵습니다.</dd></div>
             </dl>
         </section>
@@ -157,7 +151,8 @@
 
     <footer class="site-footer">Design: <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a></footer>
 
-    <script src="/story/assets/js/menu.js" th:src="@{/story/assets/js/menu.js}"></script>
+    <!--/* 공통 CSS/스크립트는 fragments/common.html 에서 관리 */-->
+    <th:block th:replace="~{fragments/common :: scripts}"></th:block>
     <script src="/story/assets/js/detail.js" th:src="@{/story/assets/js/detail.js}"></script>
 </body>
 </html>

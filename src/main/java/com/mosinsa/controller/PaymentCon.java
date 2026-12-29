@@ -1,5 +1,6 @@
 package com.mosinsa.controller;
 
+import com.mosinsa.order.OrderOwner;
 import com.mosinsa.payment.PaymentService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -31,12 +32,12 @@ public class PaymentCon {
                           @RequestParam(value = "orderId", required = false) String orderNo,
                           @RequestParam(value = "amount", defaultValue = "-1") long amount,
                           HttpSession session, Model model) {
-        Long userId = OrderCon.loginUserId(session);
-        if (userId == null) {
-            return "redirect:/login.do?guest=order";
+        OrderOwner owner = OrderCon.owner(session);
+        if (owner.isNobody()) {
+            return "redirect:/login.do?guest=payment";   // 승인 API 를 부르지 않았으므로 돈은 빠져나가지 않음
         }
         try {
-            String done = paymentService.approve(userId, paymentKey, orderNo, amount);
+            String done = paymentService.approve(owner, paymentKey, orderNo, amount);
             return "redirect:/order/complete.do?orderNo=" + done;
         } catch (PaymentService.PaymentFailedException e) {
             model.addAttribute("orderNo", e.getOrderNo());
@@ -50,9 +51,12 @@ public class PaymentCon {
                        @RequestParam(value = "message", required = false) String message,
                        @RequestParam(value = "orderId", required = false) String orderNo,
                        HttpSession session, Model model) {
-        Long userId = OrderCon.loginUserId(session);
-        if (userId != null && orderNo != null) {
-            paymentService.fail(userId, orderNo, code, message);
+        OrderOwner owner = OrderCon.owner(session);
+        if (owner.isNobody()) {
+            return "redirect:/login.do?guest=payment";
+        }
+        if (orderNo != null) {
+            paymentService.fail(owner, orderNo, code, message);
         }
         model.addAttribute("orderNo", orderNo);
         model.addAttribute("code", code);

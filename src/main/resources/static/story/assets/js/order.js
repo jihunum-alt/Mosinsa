@@ -11,11 +11,16 @@
     var form = document.getElementById("order-form");
     var payBtn = document.getElementById("order-pay");
     var messageEl = document.getElementById("order-message");
-    if (!form || !payBtn || typeof TossPayments === "undefined") return;
+    if (!form || !payBtn) return;
 
-    var tossPayments = TossPayments(form.dataset.clientKey);
-    // 비회원 결제 키 (카드 정보를 토스에 저장하지 않음)
-    var payment = tossPayments.payment({ customerKey: TossPayments.ANONYMOUS });
+    /** 결제창 준비. 실패하면(SDK 를 못 불러옴, 키가 잘못됨) 예외 → 화면에 이유를 보여줌 */
+    function preparePayment() {
+        if (typeof TossPayments === "undefined") {
+            throw new Error("결제 모듈을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.");
+        }
+        // ANONYMOUS: 비회원 결제 (카드 정보를 토스에 저장하지 않음)
+        return TossPayments(form.dataset.clientKey).payment({ customerKey: TossPayments.ANONYMOUS });
+    }
 
     function showMessage(text) {
         messageEl.textContent = text;
@@ -51,6 +56,13 @@
             showMessage(problem);
             return;
         }
+        var payment;
+        try {
+            payment = preparePayment();   // 주문을 만들기 전에 먼저 확인 → 결제 못 할 주문이 쌓이지 않음
+        } catch (err) {
+            showMessage(err.message || "결제를 시작하지 못했어요.");
+            return;
+        }
         showMessage("");
         setBusy(true);
 
@@ -61,12 +73,17 @@
 
         fetch("/order/create.do", { method: "POST", body: body, credentials: "same-origin" })
             .then(function (res) {
+                if (res.redirected) {              // 이용 시간이 끝나 서버가 로그인 화면으로 보냄
+                    location.href = res.url;
+                    return new Promise(function () {});
+                }
                 return res.json().then(function (data) {
                     if (!res.ok) throw new Error(data.message || "주문을 만들지 못했어요.");
                     return data;
                 });
             })
             .then(function (order) {
+                window.mosinsaPaying = true;       // 결제창이 떠 있는 동안 guest.js 가 화면을 끝내지 않게
                 return payment.requestPayment({
                     method: "CARD",
                     amount: { currency: "KRW", value: order.amount },
@@ -82,6 +99,7 @@
             .catch(function (err) {
                 // PC 에서 결제창을 닫으면 여기로 옴 (모바일은 failUrl 로 이동)
                 showMessage(err && err.code === "USER_CANCEL" ? "결제를 취소했어요." : (err.message || "결제를 시작하지 못했어요."));
+                window.mosinsaPaying = false;
                 setBusy(false);
             });
     });

@@ -25,7 +25,7 @@ import java.util.Optional;
 /**
  * 관리자 페이지 기능
  *   - 조회 : AdminQueryRepository (SQL)
- *   - 변경 : 재고 수정, 계정 잠금 해제 (JPA 엔티티 메서드)
+ *   - 변경 : 재고·가격 수정, 계정 잠금 해제 (JPA 엔티티 메서드)
  */
 @Service
 @Transactional(readOnly = true)
@@ -106,6 +106,23 @@ public class AdminService {
         int before = product.getStockQty();
         product.changeStock(stockQty);
         log.info("재고 수정: 상품 {} ({}) {} → {}", productId, product.getName(), before, stockQty);
+        return product.getName();
+    }
+
+    /**
+     * 가격 수정 (이미 한 주문은 주문 당시 가격이 따로 저장돼 있어서 바뀌지 않음)
+     * @param salePrice 할인가 (null 이면 할인 안 함)
+     * @return 수정된 상품 이름
+     */
+    @Transactional
+    public String updatePrice(long productId, long price, Long salePrice) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("상품을 찾을 수 없습니다."));
+        long before = product.getPrice();
+        Long beforeSale = product.getSalePrice();
+        product.changePrice(price, salePrice);
+        log.info("가격 수정: 상품 {} ({}) 정가 {} → {} | 할인가 {} → {}",
+                productId, product.getName(), before, price, beforeSale, salePrice);
         return product.getName();
     }
 

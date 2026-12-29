@@ -1,5 +1,7 @@
 package com.mosinsa.controller;
 
+import com.mosinsa.order.DeliveryPolicy;
+import com.mosinsa.order.DeliveryPolicyService;
 import com.mosinsa.product.Category;
 import com.mosinsa.product.Product;
 import com.mosinsa.product.ProductService;
@@ -33,6 +35,14 @@ class ProductDetailConTest {
     MockMvc mockMvc;
 
     @MockitoBean
+    DeliveryPolicyService deliveryPolicyService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void deliveryPolicy() {
+        given(deliveryPolicyService.current()).willReturn(new DeliveryPolicy(2500, 40000, 5000));
+    }
+
+    @MockitoBean
     ProductService productService;
 
     private Product product(long id, String name, Category category, long price, Long sale,
@@ -57,6 +67,8 @@ class ProductDetailConTest {
                 .andExpect(model().attribute("category", Category.JACKET))
                 .andExpect(content().string(allOf(
                         containsString("<h1 class=\"detail-name\">싱글 테일러드 블레이저 블랙</h1>"),
+                        containsString("배송비 2,500원 · 40,000원 이상 무료배송"),
+                        containsString("5,000원</span>이 부과"),
                         containsString("89,000원"),
                         containsString("119,000원"),
                         containsString("25%"),

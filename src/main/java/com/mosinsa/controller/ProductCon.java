@@ -1,5 +1,6 @@
 package com.mosinsa.controller;
 
+import com.mosinsa.order.DeliveryPolicyService;
 import com.mosinsa.product.Category;
 import com.mosinsa.product.Product;
 import com.mosinsa.product.ProductService;
@@ -23,9 +24,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProductCon {
 
     private final ProductService productService;
+    private final DeliveryPolicyService deliveryPolicyService;
 
-    public ProductCon(ProductService productService) {
+    public ProductCon(ProductService productService, DeliveryPolicyService deliveryPolicyService) {
         this.productService = productService;
+        this.deliveryPolicyService = deliveryPolicyService;
     }
 
     /** 상품 목록 → templates/product/list.html */
@@ -48,6 +51,7 @@ public class ProductCon {
 
         model.addAttribute("product", product);
         model.addAttribute("category", product.getCategory());   // 햄버거 메뉴에서 현재 카테고리 강조
+        model.addAttribute("delivery", deliveryPolicyService.current());
         model.addAttribute("related", productService.findRelated(product));
         return "product/detail";
     }

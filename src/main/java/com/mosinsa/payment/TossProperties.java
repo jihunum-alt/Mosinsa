@@ -23,9 +23,27 @@ public class TossProperties {
         this.apiUrl = apiUrl.trim();
     }
 
-    /** 두 키가 모두 있어야 결제 가능 */
+    /** 결제할 수 있는 키가 들어 있는지 */
     public boolean isConfigured() {
-        return !clientKey.isEmpty() && !secretKey.isEmpty();
+        return problem() == null;
+    }
+
+    /**
+     * 키 설정 문제 (없으면 null). 키 값은 문구에 넣지 않음
+     *   토스 키는 종류가 두 가지인데, 결제창(payment)은 "API 개별 연동 키"(ck/sk)만 지원함
+     *   "주문서형, 결제창형 연동 키"(gck/gsk)를 넣으면 토스 SDK 가 NOT_SUPPORTED_WIDGET_KEY 로 거절
+     */
+    public String problem() {
+        if (clientKey.isEmpty() || secretKey.isEmpty()) {
+            return "결제 설정(토스페이먼츠 키)이 아직 없어요. 프로젝트 루트의 .env 를 확인해 주세요.";
+        }
+        if (!clientKey.matches("(test|live)_ck_.+") || !secretKey.matches("(test|live)_sk_.+")) {
+            return "토스페이먼츠 키 종류가 맞지 않아요. test_ck_ / test_sk_ 로 시작하는 'API 개별 연동 키'를 넣어 주세요.";
+        }
+        if (clientKey.startsWith("test_") != secretKey.startsWith("test_")) {
+            return "토스페이먼츠 테스트 키와 라이브 키가 섞여 있어요.";
+        }
+        return null;
     }
 
     /** 테스트 키(test_)로 돌고 있는지 - 화면에 "테스트 결제" 표시용 */

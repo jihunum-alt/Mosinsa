@@ -1,5 +1,7 @@
 package com.mosinsa.controller;
 
+import com.mosinsa.order.DeliveryPolicy;
+import com.mosinsa.order.DeliveryPolicyService;
 import com.mosinsa.product.Category;
 import com.mosinsa.product.Product;
 import com.mosinsa.product.ProductService;
@@ -29,6 +31,14 @@ class ProductConTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @MockitoBean
+    DeliveryPolicyService deliveryPolicyService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void deliveryPolicy() {
+        given(deliveryPolicyService.current()).willReturn(new DeliveryPolicy(2500, 40000, 5000));
+    }
 
     @MockitoBean
     ProductService productService;

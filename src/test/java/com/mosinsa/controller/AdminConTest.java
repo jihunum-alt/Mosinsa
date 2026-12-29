@@ -11,6 +11,8 @@ import com.mosinsa.admin.AdminRows.PaymentSummary;
 import com.mosinsa.admin.AdminService;
 import com.mosinsa.admin.AdminInterceptor;
 import com.mosinsa.admin.AdminWebConfig;
+import com.mosinsa.order.DeliveryPolicy;
+import com.mosinsa.order.DeliveryPolicyService;
 import com.mosinsa.product.Category;
 import com.mosinsa.payment.Payment;
 import com.mosinsa.payment.PaymentService;
@@ -56,6 +58,14 @@ class AdminConTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @MockitoBean
+    DeliveryPolicyService deliveryPolicyService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void deliveryPolicy() {
+        given(deliveryPolicyService.current()).willReturn(new DeliveryPolicy(2500, 40000, 5000));
+    }
 
     @MockitoBean
     AdminService adminService;
@@ -151,6 +161,8 @@ class AdminConTest {
                         containsString("오버핏 반팔 티셔츠"),
                         containsString("badge is-warning"),               // 재고 3개 → 재고 부족 표시
                         containsString("action=\"/admin/product/stock.do\""),
+                        containsString("action=\"/admin/product/price.do\""),
+                        containsString("name=\"fee\" min=\"0\" max=\"10000000\" required value=\"2500\""),
                         containsString("aria-current=\"page\" class=\"is-active\">상품 재고</a>"),
                         containsString("<b>관리자</b>님"))));
     }
@@ -246,6 +258,28 @@ class AdminConTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/product.do?category=SHORT_SLEEVE&stock=LOW&q="))
                 .andExpect(flash().attribute("message", "'오버핏 반팔 티셔츠' 재고를 20개로 수정했습니다."));
+    }
+
+    @Test
+    void updatePriceAndDelivery() throws Exception {
+        given(adminService.updatePrice(1L, 30000, 25000L)).willReturn("반팔");
+        given(adminService.updatePrice(1L, 30000, null)).willReturn("반팔");
+        mockMvc.perform(post("/admin/product/price.do").session(admin).param("id", "1").param("price", "30000").param("salePrice", "25000"))
+                .andExpect(flash().attribute("message", "'반팔' 가격을 25,000원으로 수정했습니다."));
+        mockMvc.perform(post("/admin/product/price.do").session(admin).param("id", "1").param("price", "30000").param("salePrice", ""))
+                .andExpect(flash().attribute("message", "'반팔' 가격을 30,000원으로 수정했습니다."));   // 빈칸 = 할인 없음
+        mockMvc.perform(post("/admin/delivery.do").session(admin).param("fee", "2500").param("freeOver", "30000").param("returnFee", "5000"))
+                .andExpect(flash().attribute("message", "배송비를 수정했습니다."));
+        verify(deliveryPolicyService).update(2500, 30000, 5000);
+    }
+
+    @Test
+    void normalUserCannotChangePriceOrDelivery() throws Exception {
+        MockHttpSession user = session(2L, "user01", "김민준", "USER");
+        mockMvc.perform(post("/admin/product/price.do").session(user).param("id", "1").param("price", "1")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/delivery.do").session(user).param("fee", "0").param("freeOver", "0").param("returnFee", "0")).andExpect(status().isForbidden());
+        verify(adminService, never()).updatePrice(1L, 1, null);
+        verify(deliveryPolicyService, never()).update(0, 0, 0);
     }
 
     @Test
